@@ -14,15 +14,14 @@ to get a change landed.
 
 ## Requirements
 
-- [Bun](https://bun.sh)
+- [mise](https://mise.jdx.dev): installs Bun, the dependencies (prek included)
+  and Playwright's Chromium
 - Docker, to build the image
-- [prek](https://github.com/j178/prek) : runs the pre-commit hooks
-  (`brew install prek`, or see the repo for other installers)
 
 ## Setup
 
 ```bash
-bun install   # also installs the pre-commit hooks
+mise install  # also installs the pre-commit hooks
 bun run dev   # dev server on :5173
 ```
 
@@ -35,9 +34,6 @@ Three shims are installed: `pre-commit` runs the fast fixers and checks,
 from your commit subjects, so a malformed one silently costs a release rather
 than failing loudly), and `pre-push` runs the slow whole-project ones
 (`svelte-check`, the unit suite).
-
-If `prek` is not installed the `prepare` script skips hook installation rather
-than failing the install : you just do not get the hooks.
 
 ## The commands
 

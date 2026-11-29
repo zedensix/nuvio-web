@@ -2,15 +2,14 @@
 
 ## Requirements
 
-- [Bun](https://bun.sh)
+- [mise](https://mise.jdx.dev): installs Bun, the dependencies (prek included)
+  and Playwright's Chromium
 - Docker, for building the image
-- [prek](https://github.com/j178/prek) — runs the pre-commit hooks
-  (`brew install prek`)
 
 ## Setup
 
 ```bash
-bun install          # also installs the pre-commit hooks
+mise install         # also installs the pre-commit hooks
 bun run dev          # dev server on :5173
 ```
 
@@ -19,9 +18,6 @@ Installing dependencies runs `prek install`, which wires three shims:
 Commits, and `pre-push` runs the type check and the unit suite. releaser
 computes the next version from commit subjects, so a malformed one silently
 costs a release rather than failing loudly.
-
-If `prek` is not installed the `prepare` script skips hook installation rather
-than failing the install — you just do not get the hooks.
 
 ## Scripts
 

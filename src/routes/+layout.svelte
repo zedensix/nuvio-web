@@ -1,9 +1,10 @@
 <script lang="ts">
 	import "./layout.css";
-	import { ModeWatcher } from "mode-watcher";
+	import { ModeWatcher, mode } from "mode-watcher";
 	import TopLoadingBar from "#lib/components/chrome/top-loading-bar.svelte";
 	import { Toaster } from "#lib/components/ui/sonner/index.js";
 	import { pageTitle } from "#lib/core/title.svelte.js";
+	import { theme } from "#lib/settings/theme.svelte.js";
 	import { browser } from "$app/env";
 	import { beforeNavigate, onNavigate } from "$app/navigation";
 
@@ -20,6 +21,22 @@
 	});
 	$effect(() => {
 		document.title = pageTitle.full;
+	});
+
+	// The phone's status bar (Android) takes the app's background, in the app's mode.
+	$effect(() => {
+		if (!mode.current) {
+			return;
+		}
+		const amoled = theme.ready
+			? theme.current.darkStyle === "amoled"
+			: document.documentElement.dataset.amoled === "true";
+		document
+			.querySelector('meta[name="theme-color"]')
+			?.setAttribute(
+				"content",
+				mode.current === "light" ? "#ffffff" : amoled ? "#000000" : "#0a0a0a",
+			);
 	});
 
 	// Guards a race that leaves the browser painting a stale page: if a second

@@ -223,7 +223,7 @@ In the player:
 See [contributing.md](CONTRIBUTING.md).
 
 ```bash
-bun install
+mise install         # Bun, then bun install
 bun run dev          # dev server on :5173
 bun run type-check        # svelte-check + tsc
 bun run lint         # biome + tailwind class lint
