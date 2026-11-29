@@ -34,3 +34,6 @@ Apparence = "Apparence"
 strem = "strem"
 # The MP4 track box (ISO BMFF four-character code), in the chapter reader.
 trak = "trak"
+# Apple's device identifier, as `simctl` and Appium name it.
+udid = "udid"
+UDID = "UDID"

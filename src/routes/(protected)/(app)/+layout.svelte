@@ -19,6 +19,7 @@
 	import { installPrompt } from "#lib/components/chrome/install-prompt.svelte.js";
 	import MobileTabBar from "#lib/components/chrome/mobile-tab-bar.svelte";
 	import ProfileAvatar from "#lib/components/chrome/profile-avatar.svelte";
+	import PullToRefresh from "#lib/components/chrome/pull-to-refresh.svelte";
 	import AuroraBackground from "#lib/components/layout/aurora-background.svelte";
 	import * as DropdownMenu from "#lib/components/ui/dropdown-menu/index.js";
 	import { Separator } from "#lib/components/ui/separator/index.js";
@@ -510,6 +511,7 @@
     </main>
 
     {#if !immersive}
+        <PullToRefresh />
         <MobileTabBar {tabs} />
     {/if}
 </div>

@@ -1,10 +1,11 @@
 # Testing
 
-Three levels, each with a different job.
+Four levels, each with a different job.
 
 ```bash
 bun run test:unit    # vitest: unit + runes projects, node env
 bun run test:e2e     # playwright, chromium
+bun run test:ios     # the installed app on an iOS simulator, macOS only
 ```
 
 ## Unit tests
@@ -80,6 +81,46 @@ grant), because the real `api.nuvio.tv` rate-limits. Do not re-run the full
 suite gratuitously; run the spec you touched.
 
 Add a spec when you add a screen or a flow.
+
+## iOS simulator
+
+`bun run test:ios` runs the `*.ios.ts` specs against the app installed on an
+iPhone simulator, through Appium and its XCUITest driver (repo-local devDeps,
+nothing to install globally). It is what covers behaviour only an installed iOS
+app has: `display-mode: standalone`, no rubber-banding, safe areas, real
+touches. Chromium can only fake those.
+
+It needs macOS with Xcode and an iOS runtime, so it **never runs in CI**: run it
+yourself after touching anything phone-only, on top of `test:e2e`. Same `.env`
+and same production image on `:3000` as the Playwright suite, plus an Appium
+server on `:4723` that the run starts (or reuses).
+
+Each run:
+
+1. Wipes and boots a simulator named `Nuvio e2e`, creating it on the newest
+   iPhone Pro and iOS runtime the first time. It is the suite's alone: don't use
+   it for anything you want to keep.
+2. Opens the site in Safari and adds it to the home screen through the share
+   sheet, then opens it from its icon, the way a user installs it.
+3. Signs the test account in from inside the installed app (`/dev/e2e-session`,
+   the same grant as `test:e2e`) and hands the spec the installed app's page.
+
+A spec gets a WebdriverIO driver, not a Playwright `page`: `execute` runs in the
+page, and native gestures go through the `NATIVE_APP` context (`dragDown`). A
+failure attaches a screenshot of the simulator to the report.
+
+Expect about three minutes a run. The first run on a machine also builds
+WebDriverAgent, a few minutes more. The wiped device's first web app launch is
+slow; the wait for it is two minutes on purpose.
+
+Two Appium settings look arbitrary and aren't:
+
+- The install runs in a Safari session and the spec in a second session with no
+  app under test. Once the installed app takes the foreground iOS may kill
+  Safari, and a Safari session's native commands then fail.
+- `additionalWebviewBundleIds` is `["*"]`. Naming the web app's host
+  (`com.apple.SafariViewService`) stalls its first page load until the session
+  ends.
 
 ## Zero console errors
 

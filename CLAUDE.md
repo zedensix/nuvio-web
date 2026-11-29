@@ -229,6 +229,11 @@ The e2e run shares **one** auth token across all specs (`e2e/auth.ts` memoises
 the password grant) : the real `api.nuvio.tv` rate-limits (429). Don't re-run
 the full suite gratuitously; run the specific spec you touched.
 
+**Phone-only behaviour (installed PWA, touch) gets `bun run test:ios` too**: the
+`e2e/ios/*.ios.ts` specs install the app on an iOS simulator through Appium and
+drive it there. macOS + Xcode only, never in CI, so run it yourself. See
+`docs/testing.md`.
+
 `e2e/a11y.spec.ts` runs **axe** (`@axe-core/playwright`) over every main route
 and a couple of open-overlay states, asserting zero WCAG 2 A/AA violations, plus
 skip-link + focus-on-nav checks. New screens go in its `pages` list; fix what it

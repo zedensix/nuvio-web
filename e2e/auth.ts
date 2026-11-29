@@ -63,34 +63,37 @@ export async function nuvioRpc<Result>(
 	return (text ? JSON.parse(text) : undefined) as Result;
 }
 
+/** What `POST /dev/e2e-session` takes to sign the test account in. */
+export async function e2eSessionBody(profileId = 1) {
+	if (!(EMAIL && PASSWORD)) {
+		throw new Error(
+			"Set NUVIO_TEST_EMAIL and NUVIO_TEST_PASSWORD (see .env.example)",
+		);
+	}
+	const data = await getToken();
+	return {
+		access_token: data.access_token,
+		refresh_token: data.refresh_token,
+		// The grant is memoised: send what is left of it, not its original life.
+		expires_in: Math.max(0, Math.floor((tokenExpiresAt - Date.now()) / 1000)),
+		user: data.user,
+		profileId,
+	};
+}
+
 /** Signs the test account in against the real API and drops the session cookies onto the context. */
 export async function signIn(
 	context: BrowserContext,
 	profileId = 1,
 	{ seedDisclaimerAck = true }: { seedDisclaimerAck?: boolean } = {},
 ): Promise<void> {
-	if (!(EMAIL && PASSWORD)) {
-		throw new Error(
-			"Set NUVIO_TEST_EMAIL and NUVIO_TEST_PASSWORD (see .env.example)",
-		);
-	}
-
-	const data = await getToken();
-
 	// The server keeps the tokens and hands back a cookie holding only the
 	// session id; going through the context's own request API is what lands
 	// that cookie in the browser. The route exists only under `NUVIO_E2E`, so a
 	// server you started yourself on :3000 without it 404s here : stop it
 	// before a run.
 	const response = await context.request.post("/dev/e2e-session", {
-		data: {
-			access_token: data.access_token,
-			refresh_token: data.refresh_token,
-			// The grant is memoised: send what is left of it, not its original life.
-			expires_in: Math.max(0, Math.floor((tokenExpiresAt - Date.now()) / 1000)),
-			user: data.user,
-			profileId,
-		},
+		data: await e2eSessionBody(profileId),
 	});
 	if (!response.ok()) {
 		throw new Error(`Could not start an e2e session: ${response.status()}`);

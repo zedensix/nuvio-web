@@ -102,14 +102,15 @@
       decide whether it wraps or becomes nav cards.
 - [ ] **Mobile shell: verify on real phones.** Bottom tab bar, search-pill
       header, grouped settings list, two-column profile picker, safe-area insets
-      (`viewport-fit=cover`) and the player's auto fullscreen + landscape lock
-      have only been type-checked and lint-checked, never run signed in on a
-      device. iOS Safari has no element fullscreen or orientation lock, so the
-      player part is Android-only there. The player's touch gestures (double-tap
-      seek, hold for 2x, swipe volume / brightness) are unit-tested only. iOS
-      ignores `video.volume`, so the volume swipe moves the bar there and
-      nothing else; brightness is a CSS filter on the video, not the screen
-      backlight.
+      (`viewport-fit=cover`), pull to refresh in the installed app (passes on
+      the iOS simulator through `bun run test:ios`, not yet on a device) and the
+      player's auto fullscreen + landscape lock have only been type-checked and
+      lint-checked, never run signed in on a device. iOS Safari has no element
+      fullscreen or orientation lock, so the player part is Android-only there.
+      The player's touch gestures (double-tap seek, hold for 2x, swipe volume /
+      brightness) are unit-tested only. iOS ignores `video.volume`, so the
+      volume swipe moves the bar there and nothing else; brightness is a CSS
+      filter on the video, not the screen backlight.
 - [ ] **External player setting: confirm the apps open on real devices.** The
       VLC / Infuse / Outplayer / VidHub / IINA links copy stremio-core's schemes
       and are only checked as `href`s. Outplayer's form drops `http` vs `https`.
