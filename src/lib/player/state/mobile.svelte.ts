@@ -1,9 +1,62 @@
 import { MediaQuery } from "svelte/reactivity";
+import {
+	type HeldOrientation,
+	heldOrientation,
+} from "#lib/player/orientation.js";
 
 /** `screen.orientation.lock` isn't in the DOM lib yet (Chrome / Android only). */
 type LockableOrientation = ScreenOrientation & {
-	lock?: (orientation: "landscape") => Promise<void>;
+	lock?: (orientation: HeldOrientation) => Promise<void>;
 };
+
+function orientation(): LockableOrientation | null {
+	return typeof screen === "undefined" ? null : screen.orientation;
+}
+
+/**
+ * The lock fullscreen takes: landscape, then, once the phone has been turned
+ * sideways, whichever way it's held.
+ */
+function createOrientationLock() {
+	let locked: HeldOrientation = "landscape";
+	let turnedSideways = false;
+
+	function lock(held: HeldOrientation) {
+		locked = held;
+		// Refused on desktop-class browsers and iOS : fullscreen still stands.
+		orientation()
+			?.lock?.(held)
+			.catch(() => undefined);
+	}
+
+	function follow(event: DeviceMotionEvent) {
+		const held = heldOrientation(event.accelerationIncludingGravity);
+		if (held === "landscape") {
+			turnedSideways = true;
+		}
+		// Fullscreen turns the picture sideways while the phone is still upright:
+		// wait for the phone to follow before reading upright as "turn back".
+		if (held && held !== locked && turnedSideways) {
+			lock(held);
+		}
+	}
+
+	return {
+		start() {
+			turnedSideways = false;
+			lock("landscape");
+			addEventListener("devicemotion", follow);
+		},
+		release() {
+			removeEventListener("devicemotion", follow);
+			try {
+				orientation()?.unlock?.();
+			} catch {
+				// Nothing was locked.
+			}
+		},
+	};
+}
 
 /**
  * The player's touch-device behaviour: a phone wants the video to own the
@@ -16,7 +69,9 @@ type LockableOrientation = ScreenOrientation & {
  *   picked the stream usually still counts, and when it no longer does, the
  *   next tap on the player retries.
  * - `onFullscreenChange` : lock landscape on entering fullscreen (however it
- *   was entered), release it on leaving.
+ *   was entered), release it on leaving. In between, once the phone has been
+ *   turned sideways, the lock follows how it's held: turning it back upright
+ *   turns the picture back, even with the system's auto-rotate off.
  */
 export function createMobilePlayback(deps: {
 	fullscreenTarget: () => Element | null;
@@ -25,19 +80,7 @@ export function createMobilePlayback(deps: {
 	const coarse = new MediaQuery("(pointer: coarse)", false);
 	let attempted = false;
 	let retryOnTap = false;
-
-	function orientation(): LockableOrientation | null {
-		return typeof screen === "undefined" ? null : screen.orientation;
-	}
-
-	function unlock() {
-		try {
-			orientation()?.unlock?.();
-		} catch {
-			// Nothing was locked.
-		}
-	}
-
+	const orientationLock = createOrientationLock();
 	async function requestFullscreen() {
 		const target = deps.fullscreenTarget();
 		if (!target || document.fullscreenElement) {
@@ -69,15 +112,13 @@ export function createMobilePlayback(deps: {
 	}
 
 	function onFullscreenChange() {
-		const screenOrientation = orientation();
-		if (!(coarse.current && screenOrientation)) {
+		if (!(coarse.current && orientation())) {
 			return;
 		}
 		if (document.fullscreenElement) {
-			// Refused on desktop-class browsers and iOS : fullscreen still stands.
-			screenOrientation.lock?.("landscape").catch(() => undefined);
+			orientationLock.start();
 		} else {
-			unlock();
+			orientationLock.release();
 		}
 	}
 
@@ -92,7 +133,7 @@ export function createMobilePlayback(deps: {
 		if (!coarse.current) {
 			return;
 		}
-		unlock();
+		orientationLock.release();
 		if (document.fullscreenElement) {
 			void document.exitFullscreen().catch(() => undefined);
 		}

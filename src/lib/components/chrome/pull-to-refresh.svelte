@@ -7,6 +7,9 @@
 
 	const THRESHOLD = 72;
 	const MAX_PULL = 110;
+	// A refresh that comes back instantly still shows it ran.
+	const MIN_SPIN_MS = 600;
+	const RING = 2 * Math.PI * 16;
 
 	const installed = new MediaQuery("display-mode: standalone");
 
@@ -65,7 +68,12 @@
 				return;
 			}
 		}
-		pull = window.scrollY > 0 ? 0 : Math.min(Math.max(deltaY, 0) / 2, MAX_PULL);
+		const next =
+			window.scrollY > 0 ? 0 : Math.min(Math.max(deltaY, 0) / 2, MAX_PULL);
+		if (pull < THRESHOLD && next >= THRESHOLD) {
+			navigator.vibrate?.(10);
+		}
+		pull = next;
 	}
 
 	async function ontouchend() {
@@ -79,7 +87,11 @@
 		}
 		refreshing = true;
 		pull = THRESHOLD;
-		await Promise.allSettled([invalidateAll(), sync.sync()]);
+		await Promise.allSettled([
+			invalidateAll(),
+			sync.sync(),
+			new Promise((done) => setTimeout(done, MIN_SPIN_MS)),
+		]);
 		refreshing = false;
 		pull = 0;
 	}
@@ -88,20 +100,35 @@
 <svelte:window {ontouchstart} {ontouchmove} {ontouchend} ontouchcancel={ontouchend} />
 
 {#if pull > 0 || refreshing}
+  <!-- Slides down from above the top edge with the finger; the ring fills to
+       the release point, then spins while the page reloads. -->
   <div
     aria-hidden="true"
     data-testid="pull-to-refresh"
     data-refreshing={refreshing}
     class={cn(
-      "glass pointer-events-none fixed top-[calc(env(safe-area-inset-top)+0.5rem)] left-1/2 z-50 flex size-10 items-center justify-center rounded-full text-foreground",
+      "pointer-events-none fixed top-[env(safe-area-inset-top)] left-1/2 z-50 flex size-11 items-center justify-center rounded-full bg-card text-foreground shadow-lg ring-1 ring-border",
       !tracking && "transition-transform duration-200",
     )}
-    style:transform="translate(-50%, {pull}px)"
-    style:opacity={Math.min(pull / THRESHOLD, 1)}
+    style:transform="translate(-50%, calc({pull}px - 100%))"
   >
+    <svg viewBox="0 0 40 40" class={cn("absolute inset-0 size-full -rotate-90", refreshing && "animate-spin")}>
+      <circle
+        cx="20"
+        cy="20"
+        r="16"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="3"
+        stroke-linecap="round"
+        class="text-primary"
+        stroke-dasharray={RING}
+        stroke-dashoffset={refreshing ? RING * 0.7 : RING * (1 - Math.min(pull / THRESHOLD, 1))}
+      />
+    </svg>
     <RefreshCwIcon
-      class={cn("size-5", refreshing && "animate-spin", pull >= THRESHOLD && "text-primary")}
-      style={refreshing ? undefined : `transform: rotate(${pull * 3}deg)`}
+      class={cn("size-4", pull >= THRESHOLD ? "text-primary" : "text-muted-foreground")}
+      style={`transform: rotate(${pull * 3}deg)`}
     />
   </div>
 {/if}

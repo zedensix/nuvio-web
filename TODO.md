@@ -106,8 +106,9 @@
       the iOS simulator through `bun run test:ios`, not yet on a device), the
       Android status bar taking the app's mode, not the phone's (the meta is
       checked in Chromium only) and the player's auto fullscreen + landscape
-      lock have only been type-checked and lint-checked, never run signed in on
-      a device. iOS Safari has no element fullscreen or orientation lock, so the
+      lock (following how the phone is held once turned, off `devicemotion`)
+      have only been type-checked and lint-checked, never run signed in on a
+      device. iOS Safari has no element fullscreen or orientation lock, so the
       player part is Android-only there. The player's touch gestures (double-tap
       seek, hold for 2x, swipe volume / brightness) are unit-tested only. iOS
       ignores `video.volume`, so the volume swipe moves the bar there and

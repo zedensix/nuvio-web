@@ -196,10 +196,14 @@
 }
 
 /* The player's controls and overlays stay over a 16:9 frame centred in the
-   viewport, so an ultrawide screen doesn't fling them to its edges. */
+   viewport, so an ultrawide screen doesn't fling them to its edges. A phone on
+   its side is as wide, but there the edges are where the thumbs are. */
 @utility player-frame {
 	margin-inline: auto;
 	max-width: calc(100dvh * 16 / 9);
+	@media (pointer: coarse) and (orientation: landscape) {
+		max-width: none;
+	}
 }
 
 /* A frosted surface for hand-written chrome (header, drawers, palette). The
