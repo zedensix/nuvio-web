@@ -2,6 +2,7 @@
 	import ArrowLeftIcon from "@lucide/svelte/icons/arrow-left";
 	import InfoIcon from "@lucide/svelte/icons/info";
 	import LayersIcon from "@lucide/svelte/icons/layers";
+	import UsersIcon from "@lucide/svelte/icons/users";
 	import { Button } from "#lib/components/ui/button/index.js";
 	import { m } from "#lib/i18n/index.js";
 	import { cn } from "#lib/utils.js";
@@ -15,6 +16,8 @@
 		onToggleInfo,
 		onBack,
 		onSources,
+		onParty,
+		partyActive = false,
 	}: {
 		title: string;
 		subheading?: string | null;
@@ -23,6 +26,8 @@
 		onToggleInfo: () => void;
 		onBack?: () => void;
 		onSources?: () => void;
+		onParty?: () => void;
+		partyActive?: boolean;
 	} = $props();
 </script>
 
@@ -64,6 +69,23 @@
       )}
     >
       <InfoIcon data-icon="inline-start" />{m.player_info()}
+    </Button>
+  {/if}
+  {#if onParty}
+    <Button
+      variant="ghost"
+      size="sm"
+      aria-pressed={partyActive}
+      title={m.party_button_hint()}
+      onclick={onParty}
+      class={cn(
+        "shrink-0 gap-1.5 rounded-full font-medium [&_svg]:size-3.5",
+        partyActive
+          ? "bg-white text-black hover:bg-white/85 hover:text-black dark:hover:bg-white/85"
+          : "bg-white/10 text-white ring-1 ring-white/15 backdrop-blur-xl backdrop-saturate-150 shadow-[inset_0_1px_0_rgb(255_255_255/0.15)] hover:bg-white/20 dark:hover:bg-white/20 hover:text-white",
+      )}
+    >
+      <UsersIcon data-icon="inline-start" />{m.party_button()}
     </Button>
   {/if}
   {#if onSources}

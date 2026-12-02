@@ -4,6 +4,8 @@ import { BUILT_IN_BACKEND } from "#lib/backend/tokens.js";
 import { LocalDownloads } from "#lib/downloads/local-downloads.js";
 import { LOCAL_DOWNLOADS } from "#lib/downloads/tokens.js";
 import { refreshSession } from "#lib/nuvio/backend.js";
+import { WatchParties } from "#lib/party/parties.js";
+import { PARTIES } from "#lib/party/tokens.js";
 import { registerUserDataServices } from "#lib/userdata/server.js";
 import { dev } from "$app/env";
 import {
@@ -134,6 +136,7 @@ serverServices
 				)
 			: null,
 	)
+	.register(PARTIES, () => new WatchParties())
 	.register(
 		ACTIVITY,
 		(c) =>

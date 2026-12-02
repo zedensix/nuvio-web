@@ -32,7 +32,9 @@ Two rules shape everything else:
   and streams them to the page as they arrive. The browser never waits for a
   page to load before asking for that page's own data.
 - **Video never goes through the server.** Once a source is picked, the browser
-  plays it straight from the host the addon pointed at.
+  plays it straight from the host the addon pointed at. The one exception is a
+  [watch party](watch-party): its guests get the host's video through the
+  server, so the host's stream link never reaches them.
 
 ## Browser and server
 
@@ -177,6 +179,8 @@ flowchart LR
 
 - **Playback** fetches the stream directly. The server only resolves which
   sources exist.
+- **Watch party guests** get the host's video from `/api/party/<token>/video`,
+  which fetches only the source that party is playing, and only while it lasts.
 - **Downloads** also go direct and are stored in the browser's private file
   system (OPFS) for offline viewing. The server's download proxy is a fallback
   for hosts the browser can't reach itself (no CORS, or plain `http:` under an

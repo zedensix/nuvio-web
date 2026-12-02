@@ -125,9 +125,9 @@ prop-type helpers only).
   a container. See "Services" below.
 - **Feature directories** (`addons/`, `nuvio/`, `sync/`, `settings/`,
   `library/`, `collections/`, `history/`, `stats/`, `admin/`, `system/`,
-  `search/`, `downloads/`, `userdata/`) own their own data helpers, remote
-  functions, and types. `forms/` holds the valibot schemas shared by more than
-  one form. **`server/`** holds what's left that is server-only and isn't a
+  `search/`, `downloads/`, `userdata/`, `party/`) own their own data helpers,
+  remote functions, and types. `forms/` holds the valibot schemas shared by more
+  than one form. **`server/`** holds what's left that is server-only and isn't a
   service: the route guards and `safe-fetch`.
 
 Inside a feature the file suffix is the contract : `*-data.ts` is a plain server

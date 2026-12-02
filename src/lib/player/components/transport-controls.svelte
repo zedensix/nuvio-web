@@ -25,6 +25,8 @@
 		onToggleInfo,
 		onBack,
 		onSources,
+		onParty,
+		partyActive,
 		bufferedRatio,
 		progressRatio,
 		chapters,
@@ -56,6 +58,8 @@
 		onToggleInfo: () => void;
 		onBack?: () => void;
 		onSources?: () => void;
+		onParty?: () => void;
+		partyActive: boolean;
 		bufferedRatio: number;
 		progressRatio: number;
 		chapters: Chapter[];
@@ -77,10 +81,20 @@
      interactive; each bar re-enables pointer events. `invisible` (not just
      opacity-0) so a hidden bar can't swallow a tap. The safe-area padding keeps
      the bars clear of a phone's notch / home indicator (`app.html` sets
-     `viewport-fit=cover`); it's 0 everywhere else. -->
+     `viewport-fit=cover`); it's 0 everywhere else. The scrim is its own layer,
+     under the info overlay and skip intro (z-20), so it doesn't dim them. -->
+<div
+  aria-hidden="true"
+  class={cn(
+    "pointer-events-none absolute inset-0 z-10 bg-linear-to-t from-black/60 via-transparent to-black/60 transition-opacity duration-200",
+    minimized || !transport.controlsVisible || fatalError
+      ? "opacity-0"
+      : "opacity-100",
+  )}
+></div>
 <div
   class={cn(
-    "pointer-events-none absolute inset-0 z-30 bg-linear-to-t from-black/60 via-transparent to-black/60 transition-[opacity,visibility] duration-200",
+    "pointer-events-none absolute inset-0 z-30 transition-[opacity,visibility] duration-200",
     minimized || !transport.controlsVisible || fatalError
       ? "invisible opacity-0"
       : "opacity-100",
@@ -97,6 +111,8 @@
     {onToggleInfo}
     {onBack}
     {onSources}
+    {onParty}
+    {partyActive}
   />
 
   <!-- Centre transport cluster : hidden while the info overlay owns the

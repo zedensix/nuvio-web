@@ -2,6 +2,17 @@
 
 ## Open
 
+- [ ] **Watch party: try it on real sources and devices.** `watch-party.spec.ts`
+      runs a host and an account-less guest against the image with a local WebM:
+      join, follow a pause and a seek, a guest's play undone, then let through
+      once the host allows it, and the end. Not tried: a real debrid MKV through
+      the relay (seeking a multi-GB file, the in-browser fix on the guest's
+      side), several guests at once on a home upload, a guest on Safari and on
+      an iPhone (play after joining, the WebKit fix path), and the host moving
+      to the next episode with guests in. HLS sources are refused: sharing one
+      would need the relay to rewrite playlists and carry their segments.
+      Nothing caps how much video one party's link pulls through the server
+      beyond the 20-guest limit.
 - [ ] **Desktop downloads: run them for real, on every OS.** The server-side
       queue is unit-tested against a temp folder and a fake host (direct file,
       pause / resume from disk, a quit mid-download, HLS, owner isolation); none

@@ -15,6 +15,7 @@
 	import { downloads, playbackUrl } from "#lib/downloads/manager.svelte.js";
 	import { playbackSubtitles } from "#lib/downloads/subtitles.js";
 	import { m } from "#lib/i18n/index.js";
+	import HostParty from "#lib/party/host-party.svelte";
 	import { browserCanPlayCodec } from "#lib/player/codec-support.js";
 	import PlayerEndPanel from "#lib/player/components/end-panel.svelte";
 	import PlayerEpisodesPanel from "#lib/player/components/episodes-panel.svelte";
@@ -652,6 +653,10 @@
 		}
 	}
 
+	let partyOpen = $state(false);
+	let partyRunning = $state(false);
+	let videoElement = $state<HTMLVideoElement | null>(null);
+
 	let copied = $state(false);
 	async function copyStreamLink() {
 		if (!externalLink) {
@@ -746,7 +751,7 @@
       <VideoPlayer
         src={playableSrc}
         fill
-        drawerOpen={Boolean(sourcesPanel.target) || episodesOpen}
+        drawerOpen={Boolean(sourcesPanel.target) || episodesOpen || partyOpen}
         poster={context.background ?? context.poster}
         posterImage={context.poster}
         info={playerInfo}
@@ -794,6 +799,9 @@
         onOutro={() => reachedEnd(false)}
         onBack={goBack}
         onSources={openSources}
+        onParty={() => (partyOpen = true)}
+        partyActive={partyRunning}
+        onVideo={(element) => (videoElement = element)}
         onSubtitleAppearance={saveSubtitleAppearance}
         onEpisodes={hasEpisodes ? () => (episodesOpen = true) : undefined}
         onNext={nextVideoId ? goToNext : undefined}
@@ -924,6 +932,24 @@
       {/if}
     </div>
   {/if}
+
+  <HostParty
+    bind:open={partyOpen}
+    bind:running={partyRunning}
+    video={videoElement}
+    videoId={id}
+    stream={offlineSrc || !playableSrc ? null : active}
+    offline={Boolean(offlineSrc)}
+    title={{
+      heading: context.heading,
+      subheading,
+      poster: context.poster,
+      background: context.background,
+      logo: context.logo,
+    }}
+    subtitles={subtitles.current}
+    {startTime}
+  />
 
   {#if episodesOpen && hasEpisodes}
     <PlayerEpisodesPanel

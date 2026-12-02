@@ -59,6 +59,11 @@
 					"icon": "download"
 				},
 				{
+					"slug": "watch-party",
+					"title": "Watch party",
+					"icon": "users"
+				},
+				{
 					"slug": "addons",
 					"title": "Addons",
 					"icon": "puzzle"

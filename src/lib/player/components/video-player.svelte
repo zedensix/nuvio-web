@@ -76,6 +76,9 @@
 		onOutro,
 		onBack,
 		onSources,
+		onParty,
+		partyActive = false,
+		onVideo,
 		onSubtitleAppearance,
 		onEpisodes,
 		onNext,
@@ -83,6 +86,9 @@
 
 	let container = $state<HTMLDivElement | null>(null);
 	let video = $state<HTMLVideoElement | null>(null);
+	$effect(() => {
+		onVideo?.(video);
+	});
 
 	let fatalError = $state<string | null>(null);
 
@@ -604,6 +610,8 @@
     onToggleInfo={panels.toggleInfo}
     {onBack}
     {onSources}
+    {onParty}
+    {partyActive}
     {bufferedRatio}
     {progressRatio}
     {chapters}

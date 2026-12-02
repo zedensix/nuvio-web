@@ -35,6 +35,7 @@ const pages = [
 	{ name: "offline", path: "/offline" },
 	{ name: "detail", path: "/detail/movie/tt0137523" },
 	{ name: "player", path: "/player/movie/tt0137523" },
+	{ name: "party-ended", path: "/party/no-such-party-token-1234" },
 	// Reachable because playwright.config.ts makes the test account an admin.
 	{ name: "admin", path: "/admin" },
 	{ name: "admin-backends", path: "/admin?tab=backends" },

@@ -362,8 +362,8 @@ describe("the committed Nuvio snapshot", () => {
 	const { document, warnings } = specToOpenApi(markdown);
 
 	it("finds every documented endpoint", () => {
-		// 40 request blocks in the prose, two of which are syntax templates.
-		expect(spec.endpoints).toHaveLength(38);
+		// 39 request blocks in the prose, two of which are syntax templates.
+		expect(spec.endpoints).toHaveLength(37);
 	});
 
 	it("leaves no field table unmodelled", () => {

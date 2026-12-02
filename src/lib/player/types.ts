@@ -101,6 +101,12 @@ export interface VideoPlayerProps {
 	onOutro?: () => void;
 	onBack?: () => void;
 	onSources?: () => void;
+	/** Open the watch party panel. */
+	onParty?: () => void;
+	/** A watch party is running on this player. */
+	partyActive?: boolean;
+	/** The `<video>` element, once mounted: a watch party drives it. */
+	onVideo?: (video: HTMLVideoElement | null) => void;
 	onSubtitleAppearance?: (patch: SubtitleAppearance) => void;
 	/** Series only: open the episode drawer. */
 	onEpisodes?: () => void;

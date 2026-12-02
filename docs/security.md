@@ -71,6 +71,27 @@ app). It isn't an open proxy:
 The download worker tries every source directly first, so the proxy only carries
 traffic that has no other way.
 
+## Watch parties
+
+A watch party is the one place a visitor without a session reaches the app: its
+guests have only the link. What that link opens is narrow:
+
+- the token in it is 18 random bytes, and a party ends when its host ends it,
+  after 10 minutes without the host's player open, after 12 hours, or when the
+  server restarts;
+- `/api/party/<token>/video` fetches the one URL the host started the party on,
+  through the same SSRF guard and response hardening as the download proxy. A
+  guest can't name another URL;
+- a guest can play, pause and seek only when the host allows it, and those calls
+  are rate-limited per party; only the host's own account can change the source,
+  the switch, or end the party;
+- the host's addon request headers reach the stream host from the server, never
+  the guests, and go through the same filter as for downloads;
+- at most 20 guests join one party.
+
+Anyone holding a party's link can watch, and pull the video through this server,
+until the party ends. Share it like you would share the video itself.
+
 ## Downloads kept on disk
 
 With `NUVIO_DOWNLOADS_DIR` set (the desktop app sets it), the server fetches
