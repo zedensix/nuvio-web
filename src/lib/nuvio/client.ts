@@ -34,8 +34,6 @@ import type {
 	RpcArgs,
 	RpcName,
 	RpcResult,
-	SupporterWall,
-	SupporterWallQuery,
 	SyncOverview,
 	UnauthenticatedRpcName,
 	WatchedItem,
@@ -109,7 +107,6 @@ type FetchImplementation = typeof fetch;
 
 export interface NuvioClientOptions {
 	baseUrl?: string;
-	websiteUrl?: string;
 	publishableKey?: string;
 	fetch?: FetchImplementation;
 	/** `withFetch` keeps this client's own `fetch` (a custom backend's guarded one). */
@@ -142,7 +139,6 @@ const DEFAULT_REQUEST_TIMEOUT_MS = 12_000;
  */
 export class NuvioClient {
 	readonly baseUrl: string;
-	readonly websiteUrl: string;
 	readonly publishableKey: string;
 
 	private readonly fetchImplementation: FetchImplementation;
@@ -153,10 +149,6 @@ export class NuvioClient {
 
 	constructor(options: NuvioClientOptions = {}) {
 		this.baseUrl = (options.baseUrl ?? NUVIO_BASE_URL).replace(/\/$/, "");
-		this.websiteUrl = (options.websiteUrl ?? NUVIO_WEBSITE_URL).replace(
-			/\/$/,
-			"",
-		);
 		this.publishableKey = options.publishableKey ?? NUVIO_PUBLISHABLE_KEY;
 		this.fetchImplementation = options.fetch ?? globalThis.fetch;
 		this.keepFetch = options.keepFetch ?? false;
@@ -179,7 +171,6 @@ export class NuvioClient {
 	withFetch(fetch: FetchImplementation): NuvioClient {
 		return new NuvioClient({
 			baseUrl: this.baseUrl,
-			websiteUrl: this.websiteUrl,
 			publishableKey: this.publishableKey,
 			fetch: this.keepFetch ? this.fetchImplementation : fetch,
 			keepFetch: this.keepFetch,
@@ -447,26 +438,6 @@ export class NuvioClient {
 			throw await NuvioApiError.fromResponse(response);
 		}
 		return (await response.json()) as HealthCheck;
-	}
-
-	async getSupporterWall(
-		query: SupporterWallQuery = {},
-	): Promise<SupporterWall> {
-		const search = new URLSearchParams();
-		if (query.limit !== undefined) {
-			search.set("limit", String(query.limit));
-		}
-		if (query.offset !== undefined) {
-			search.set("offset", String(query.offset));
-		}
-		const suffix = search.toString() ? `?${search}` : "";
-		const response = await this.fetchImplementation(
-			`${this.websiteUrl}/api/supporters/wall${suffix}`,
-		);
-		if (!response.ok) {
-			throw await NuvioApiError.fromResponse(response);
-		}
-		return (await response.json()) as SupporterWall;
 	}
 
 	// Internals

@@ -66,7 +66,6 @@ This reference documents the officially supported public API. Endpoints and work
   - [Update collections](#update-collections)
 - [Avatars](#avatars)
   - [List avatars](#list-avatars)
-- [Supporter Wall](#supporter-wall)
 - [Sync overview](#sync-overview)
 - [Health check](#health-check)
 - [Concepts](#concepts)
@@ -1661,50 +1660,6 @@ The response may be an empty array if no catalog avatars are currently published
 | `sort_order` | integer | Display order |
 | `is_active` | boolean | Whether available for selection |
 | `bg_color` | string \| null | Suggested background color |
-
----
-
-## Supporter Wall
-
-This public website endpoint returns the Top and Recent views of The Wall in one request. It does not require authentication and exposes only the same public name, avatar, tier, and member-since fields shown on the Support page.
-The response permits cross-origin reads, so it can be used directly by other public Nuvio sites.
-
-```
-GET https://nuvio.tv/api/supporters/wall?limit=48&offset=0
-```
-
-| Parameter | Type | Default | Description |
-|-----------|------|---------|-------------|
-| `limit` | integer | `48` | Members per list. Clamped to `1`–`100`. |
-| `offset` | integer | `0` | Shared pagination offset for both lists. |
-
-**Response (`200`):**
-
-```json
-{
-  "top": {
-    "members": [
-      {
-        "displayName": "Nuvio Fan",
-        "avatarUrl": "https://example.com/avatar.png",
-        "membershipLevel": "SUPPORTER_PLUS",
-        "supporterSince": "2026-08-20T00:00:00Z"
-      }
-    ],
-    "totalCount": 24
-  },
-  "recent": {
-    "members": [],
-    "totalCount": 24
-  },
-  "pagination": {
-    "limit": 48,
-    "offset": 0
-  }
-}
-```
-
-`supporterSince` is `null` for one-time memberships. Members who opt out of The Wall are excluded from both lists. Payment amounts, account IDs, emails, and provider details are never returned.
 
 ---
 

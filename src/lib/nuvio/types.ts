@@ -10,7 +10,7 @@
 //
 // - the spec's field table under-types what its prose allows (`null`);
 // - the spec's example is the only evidence and is too specific (a settings
-//   blob typed as one client's settings) or too empty (`[]` for a list);
+//   blob typed as one client's settings);
 // - the app is deliberately stricter than the API on what it *sends* (it
 //   always names the profile rather than lean on the server default).
 //
@@ -173,32 +173,6 @@ export type CollectionsBlob = Override<
 // Avatars
 
 export type AvatarCatalogEntry = Row<Api.ListAvatarsResponse>;
-
-// Supporter wall
-
-export type MembershipLevel = "SUPPORTER" | "SUPPORTER_PLUS" | (string & {});
-
-/** Spec gap: `supporterSince` is `null` for members who never had a date. */
-export type SupporterMember = Override<
-	Row<Api.SupporterWallResponse["top"]["members"]>,
-	{ membershipLevel: MembershipLevel; supporterSince: IsoTimestamp | null }
->;
-
-export interface SupporterList {
-	members: SupporterMember[];
-	totalCount: number;
-}
-
-/** Spec gap: `recent` is an empty list in the example, so typed from `top`. */
-export type SupporterWall = Override<
-	Api.SupporterWallResponse,
-	{ top: SupporterList; recent: SupporterList }
->;
-
-export interface SupporterWallQuery {
-	limit?: number;
-	offset?: number;
-}
 
 // Sync overview
 
@@ -466,12 +440,6 @@ export type SpecContract = [
 	Assert<Fits<Row<Api.GetSettingsResponse>, ProfileSettingsBlob>>,
 	Assert<Fits<Row<Api.GetHomeCatalogSettingsResponse>, HomeCatalogSettings>>,
 	Assert<Fits<Row<Api.GetCollectionsResponse>, CollectionsBlob>>,
-	Assert<
-		Fits<
-			Omit<Api.SupporterWallResponse, "recent">,
-			Omit<SupporterWall, "recent">
-		>
-	>,
 	Assert<Fits<PushAddonsParams, Api.SyncAddonsPushRequest>>,
 	Assert<Fits<PushLibraryItemsParams, Api.UpsertLibraryItemsRequest>>,
 	Assert<Fits<DeleteLibraryItemsParams, Api.DeleteLibraryItemsRequest>>,

@@ -487,30 +487,6 @@ export type SignUpEmailPasswordResponse = {
 	};
 };
 
-/** Supporter Wall : `GET /api/supporters/wall` */
-export type SupporterWallRequest = never;
-
-/** Supporter Wall : `GET /api/supporters/wall` */
-export type SupporterWallResponse = {
-	top: {
-		members: Array<{
-			displayName: string;
-			avatarUrl: string;
-			membershipLevel: string;
-			supporterSince: string;
-		}>;
-		totalCount: number;
-	};
-	recent: {
-		members: unknown[];
-		totalCount: number;
-	};
-	pagination: {
-		limit: number;
-		offset: number;
-	};
-};
-
 /** Sync addons (push) : `POST /rest/v1/rpc/sync_push_addons` */
 export type SyncAddonsPushRequest = {
 	p_profile_id?: number;
@@ -748,7 +724,6 @@ export interface NuvioOperations {
 	signInEmailPassword: { request: SignInEmailPasswordRequest; response: SignInEmailPasswordResponse };
 	signOut: { request: SignOutRequest; response: SignOutResponse };
 	signUpEmailPassword: { request: SignUpEmailPasswordRequest; response: SignUpEmailPasswordResponse };
-	supporterWall: { request: SupporterWallRequest; response: SupporterWallResponse };
 	syncAddonsPush: { request: SyncAddonsPushRequest; response: SyncAddonsPushResponse };
 	syncDeleteWatchProgress: { request: SyncDeleteWatchProgressRequest; response: SyncDeleteWatchProgressResponse };
 	syncLibraryPushLegacyFullReplace: { request: SyncLibraryPushLegacyFullReplaceRequest; response: SyncLibraryPushLegacyFullReplaceResponse };

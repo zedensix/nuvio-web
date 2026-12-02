@@ -72,7 +72,7 @@ three reasons, each said where it happens:
 - the spec's table under-types what its prose allows (`avatar_id: null`, a
   `null` progress cursor, the health-check `status` values);
 - the spec's example is the only evidence and is too specific (a settings blob
-  typed as one client's settings) or too empty (`[]` for a supporter list);
+  typed as one client's settings);
 - the app is stricter than the API on what it sends (it always names the profile
   rather than lean on the server's default of profile 1).
 
