@@ -30,10 +30,8 @@ export const GET: RequestHandler = ({ locals, params, request, url }) => {
 	const encoder = new TextEncoder();
 	let leave: (() => void) | null = null;
 	let ping: ReturnType<typeof setInterval> | undefined;
-	let closed = false;
 	let stream: ReadableStreamDefaultController<Uint8Array> | null = null;
 	const stop = () => {
-		closed = true;
 		leave?.();
 		leave = null;
 		clearInterval(ping);
@@ -68,9 +66,6 @@ export const GET: RequestHandler = ({ locals, params, request, url }) => {
 				params.token,
 				{ name, host },
 				(snapshot: PartySnapshot) => {
-					if (closed) {
-						return;
-					}
 					send(`event: state\ndata: ${JSON.stringify(snapshot)}\n\n`);
 					if (snapshot.ended) {
 						// Its connections are already gone: nothing to leave.
@@ -79,7 +74,7 @@ export const GET: RequestHandler = ({ locals, params, request, url }) => {
 					}
 				},
 			);
-			if (!(leave || closed)) {
+			if (!leave) {
 				send("event: full\ndata: {}\n\n");
 				close();
 				return;

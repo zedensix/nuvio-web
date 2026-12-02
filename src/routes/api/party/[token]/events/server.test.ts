@@ -1,5 +1,5 @@
-import { beforeEach, describe, expect, it } from "vitest";
-import { WatchParties } from "#lib/party/parties.js";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { HOST_AWAY_MS, MAX_VIEWERS, WatchParties } from "#lib/party/parties.js";
 import type { PartySource } from "#lib/party/party-schema.js";
 import { PARTIES } from "#lib/party/tokens.js";
 import type { PartySnapshot } from "#lib/party/types.js";
@@ -116,5 +116,60 @@ describe("GET /api/party/[token]/events", () => {
 			read.some((state) => state.ended),
 		);
 		expect(all.at(-1)?.ended).toBe(true);
+	});
+
+	it("tells a guest the party is full, and lets it go", async () => {
+		for (let index = 0; index < MAX_VIEWERS; index++) {
+			parties.connect(
+				token,
+				{ name: `g${index}`, host: false },
+				() => undefined,
+			);
+		}
+		const { response } = call("name=Late");
+		expect(await response.text()).toContain("event: full");
+	});
+
+	it("an aborted request never joins", async () => {
+		const controller = new AbortController();
+		controller.abort();
+		const { response } = call("name=Ana", undefined, controller);
+		expect(await response.text()).toBe("");
+		expect(parties.snapshot(token)?.viewers).toEqual([]);
+	});
+
+	describe("while open", () => {
+		beforeEach(() => {
+			vi.useFakeTimers();
+			parties = new WatchParties();
+			token = parties.start("host", source);
+		});
+		afterEach(() => {
+			vi.useRealTimers();
+		});
+
+		it("pings, and ends the stream once the host has been away too long", async () => {
+			const { response } = call("name=Ana");
+			const reader = (response.body as ReadableStream<Uint8Array>).getReader();
+			const decoder = new TextDecoder();
+			let text = "";
+			const next = async () => {
+				const { value, done } = await reader.read();
+				text += done ? "" : decoder.decode(value);
+				return done;
+			};
+			await next();
+			await next();
+
+			await vi.advanceTimersByTimeAsync(25_000);
+			await next();
+			expect(text).toContain(": ping");
+
+			await vi.advanceTimersByTimeAsync(HOST_AWAY_MS);
+			while (!(await next())) {
+				// drain until the route closes the stream
+			}
+			expect(text).toContain('"ended":true');
+		});
 	});
 });
