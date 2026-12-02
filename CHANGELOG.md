@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.0.41](https://github.com/zedensix/nuvio-web/compare/v1.0.40...v1.0.41) (2026-12-02)
+
+### Features
+
+* **player:** watch party with guests joining from a link ([988df60](https://github.com/zedensix/nuvio-web/commit/988df608b0b202d6ad4157681156ef55874ba871))
+
+### Bug Fixes
+
+* **nuvio:** drop the supporter wall endpoint Nuvio removed ([2ca8b6c](https://github.com/zedensix/nuvio-web/commit/2ca8b6c9b9321d4484a378afec91d33dd1a45136))
+
 ## [1.0.40](https://github.com/zedensix/nuvio-web/compare/v1.0.39...v1.0.40) (2026-11-29)
 
 ### Features
