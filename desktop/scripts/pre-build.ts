@@ -22,9 +22,9 @@ const buildServer = () =>
 		stderr: "inherit",
 	});
 let build = buildServer();
-// On Windows runners adapter-bun's Bun.build now and then can't resolve the
-// `adapter-bun.js` it has just written; the same build passes on a second run.
-if (build.exitCode !== 0 && process.env.ELECTROBUN_OS === "win") {
+// adapter-bun's Bun.build now and then can't resolve the `adapter-bun.js` it
+// has just written (seen on Windows and Linux runners); a second run passes.
+if (build.exitCode !== 0) {
 	build = buildServer();
 }
 if (build.exitCode !== 0) {

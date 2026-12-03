@@ -77,7 +77,9 @@ async function setVideo(page: Page, change: { time?: number; play?: boolean }) {
 			video.currentTime = time;
 		}
 		if (play === true) {
-			await video.play();
+			// The app may pause it straight back (a guest without leave), which
+			// rejects play(): the caller asserts the outcome.
+			await video.play().catch(() => {});
 		} else if (play === false) {
 			video.pause();
 		}
