@@ -49,7 +49,7 @@
 		"@types/bun": "1.4.4",
 		"@types/node": "26.6.6",
 		"@types/nodemailer": "8.0.2",
-		"@vitest/coverage-istanbul": "4.1.12",
+		"@vitest/coverage-istanbul": "5.1.2",
 		"@vitest/ui": "5.1.2",
 		"appium": "4.0.2",
 		"appium-xcuitest-driver": "13.8.4",
@@ -72,7 +72,7 @@
 		"typescript": "6.0.3",
 		"vaul-svelte": "1.0.0-next.7",
 		"vite": "8.3.8",
-		"vitest": "4.1.12",
+		"vitest": "5.1.2",
 		"webdriverio": "10.2.0"
 	},
 	"dependencies": {
