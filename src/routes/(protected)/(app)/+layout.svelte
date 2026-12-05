@@ -489,12 +489,20 @@
                 >Nuvio Web <span class="font-normal tabular-nums">v{getVersion()}</span></span
             >
             <span>{m.shell_footer_tagline()}</span>
+            <span>{m.shell_footer_unofficial()}</span>
             <div class="flex items-center gap-4">
                 <a
                     href="https://nuvio.tv/support"
                     target="_blank"
                     rel="noopener noreferrer"
                     class="transition hover:text-foreground">{m.shell_support_nuvio()}</a
+                >
+
+                <a
+                    href="https://github.com/zedensix/nuvio-web"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="transition hover:text-foreground">{m.shell_source_code()}</a
                 >
 
                 <a
