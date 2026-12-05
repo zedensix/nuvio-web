@@ -41,3 +41,6 @@ screens/
 !/.vale/styles/config/
 .playwright-mcp/
 .hutch
+
+# paraglide plugin download cache
+project.inlang/cache/

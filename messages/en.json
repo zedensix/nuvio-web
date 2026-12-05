@@ -1082,6 +1082,8 @@
 	"shell_appearance": "Appearance",
 	"shell_couldnt_load": "Couldn't load this.",
 	"shell_footer_tagline": "A web client for your Nuvio library, addons and streams.",
+	"shell_footer_unofficial": "Unofficial client, not affiliated with Nuvio.",
+	"shell_source_code": "Source code",
 	"shell_install_app": "Install app",
 	"shell_install_title": "Install Nuvio Web",
 	"shell_install_description": "Pick how you want it on this computer.",
