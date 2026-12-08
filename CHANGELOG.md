@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.0.42](https://github.com/zedensix/nuvio-web/compare/v1.0.41...v1.0.42) (2026-12-06)
+
+### Features
+
+* **shell:** link source code and flag unofficial client in footer (#104) ([20814f0](https://github.com/zedensix/nuvio-web/commit/20814f0d3b074794dc79c4f84a100cd34f57c27e))
+
+### Bug Fixes
+
+* **deps:** update minor and patch updates (#102) ([4f20d5b](https://github.com/zedensix/nuvio-web/commit/4f20d5bf55ae456954644ad6c9dd740cc4ad35d6))
+* **ci:** tolerate the guest play() abort in the watch-party spec and retry the desktop server build on every OS ([b3be093](https://github.com/zedensix/nuvio-web/commit/b3be0932b1a75f8fa18d511fd8d05e57c44f2542))
+* **deps:** update minor and patch updates (#88) ([4c88a76](https://github.com/zedensix/nuvio-web/commit/4c88a76ca415145fe378f8498e51e398a2206763))
+
 ## [1.0.41](https://github.com/zedensix/nuvio-web/compare/v1.0.40...v1.0.41) (2026-12-02)
 
 ### Features
