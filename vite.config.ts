@@ -9,6 +9,9 @@ export default defineConfig({
 		paraglideVitePlugin({
 			project: "./project.inlang",
 			outdir: "./src/lib/i18n/paraglide",
+			// Real files, like the `i18n` script writes: the plugin's default
+			// virtual modules don't resolve under Vitest.
+			outputStructure: "message-modules",
 			// No locale in the URL: the cookie the settings page writes, then
 			// (client only) the `<html lang>` the server rendered, so hydration
 			// agrees with SSR (`#lib/i18n/client.ts`), then the browser's languages

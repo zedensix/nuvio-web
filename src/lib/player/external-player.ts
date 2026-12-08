@@ -85,18 +85,14 @@ export function prefersExternal(
 
 function appLink(player: App, target: URL): string {
 	const encoded = encodeURIComponent(target.href);
-	switch (player) {
-		case "infuse":
-			return `infuse://x-callback-url/play?url=${encoded}`;
-		case "outplayer":
-			return target.href.replace(/^https?:\/\//, "outplayer://");
-		case "vidhub":
-			return `open-vidhub://x-callback-url/open?url=${encoded}`;
-		case "iina":
-			return `iina://weblink?url=${encoded}`;
-		default:
-			return `vlc-x-callback://x-callback-url/stream?url=${encoded}`;
-	}
+	const links: Record<App, string> = {
+		infuse: `infuse://x-callback-url/play?url=${encoded}`,
+		outplayer: target.href.replace(/^https?:\/\//, "outplayer://"),
+		vidhub: `open-vidhub://x-callback-url/open?url=${encoded}`,
+		iina: `iina://weblink?url=${encoded}`,
+		vlc: `vlc-x-callback://x-callback-url/stream?url=${encoded}`,
+	};
+	return links[player];
 }
 
 /**

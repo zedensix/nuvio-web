@@ -141,21 +141,21 @@ repos:
       - id: biome
         name: Lint, format and sort imports (Biome)
         entry:
-          node_modules/.bin/biome check --write --unsafe
-          --no-errors-on-unmatched --files-ignore-unknown=true
+          bunx biome check --write --unsafe --no-errors-on-unmatched
+          --files-ignore-unknown=true
         language: system
         require_serial: true
         files: \.(ts|tsx|js|jsx|mjs|cjs|json|jsonc|css|svelte|html)$
 
       - id: format-md
         name: Formatting (Markdown, YAML)
-        entry: node_modules/.bin/prettier --log-level warn --write
+        entry: bunx prettier --log-level warn --write
         language: system
         types_or: [markdown, yaml]
 
       - id: markdownlint
         name: Markdown lint
-        entry: node_modules/.bin/markdownlint-cli2 --fix
+        entry: bunx markdownlint-cli2 --fix
         language: system
         types: [markdown]
 
@@ -164,7 +164,7 @@ repos:
       # to run it at all is staged-scoped.
       - id: lint-tailwind
         name: Lint (Tailwind)
-        entry: node_modules/.bin/tailwint --fix
+        entry: bunx tailwint --fix
         language: system
         pass_filenames: false
         files: \.(svelte|html|css)$

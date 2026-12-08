@@ -1,8 +1,8 @@
 diff --git a/src/handler.js b/src/handler.js
-index 2814a73848b589cb0922b84d8d5ebd4240e050c9..4d6788db196557c2ec775a0bee40178118cf397e 100644
+index a63e28153c1c07dfffc081a56abf2e608d89ab38..f97bb5a3d2321fbb4c79e158c4a9406357f2f2f4 100644
 --- a/src/handler.js
 +++ b/src/handler.js
-@@ -78,16 +78,6 @@ function normalize_request(request, url) {
+@@ -79,16 +79,6 @@ function normalize_request(request, url) {
   * @returns {string}
   */
  function get_origin(request, url) {
@@ -19,7 +19,7 @@ index 2814a73848b589cb0922b84d8d5ebd4240e050c9..4d6788db196557c2ec775a0bee401781
  	const host =
  		(host_header && request.headers.get(host_header)) || (request.headers.get('host') ?? url.host);
  	if (!host) {
-@@ -96,6 +86,19 @@ function get_origin(request, url) {
+@@ -97,6 +87,19 @@ function get_origin(request, url) {
  		);
  	}
  
@@ -39,8 +39,8 @@ index 2814a73848b589cb0922b84d8d5ebd4240e050c9..4d6788db196557c2ec775a0bee401781
  	const port = port_header ? request.headers.get(port_header) : null;
  	if (port && isNaN(+port)) {
  		throw new Error(
-@@ -107,6 +110,24 @@ function get_origin(request, url) {
- 	return new URL(`${protocol}://${host}${port ? `:${port}` : ''}`).origin;
+@@ -111,6 +114,24 @@ function get_origin(request, url) {
+ 	return new URL(`${protocol}://${authority}`).origin;
  }
  
 +/**
