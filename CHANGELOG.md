@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.0.43](https://github.com/zedensix/nuvio-web/compare/v1.0.42...v1.0.43) (2026-12-08)
+
+### Bug Fixes
+
+* **deps:** update dependency nodemailer to v10.6.4 (#106) ([02fbcd5](https://github.com/zedensix/nuvio-web/commit/02fbcd525e033b2c8cab82838d9eae3369b5b599))
+
 ## [1.0.42](https://github.com/zedensix/nuvio-web/compare/v1.0.41...v1.0.42) (2026-12-06)
 
 ### Features
