@@ -4,8 +4,9 @@ The desktop app is Nuvio Web with its own server built in: it starts that server
 on the computer's loopback address, waits for it to answer, and opens it in a
 native window. It needs no Nuvio Web server anywhere else. It is built with
 [Electrobun](https://github.com/blackboardsh/electrobun) and uses the system's
-web view (WebKit on macOS and Linux, WebView2 on Windows), so video plays with
-the codecs the system has.
+web view on macOS (WebKit) and Windows (WebView2), so video plays with the
+codecs the system has. On Linux it ships Chromium (CEF) instead: WebKitGTK
+either shows a blank window or renders through the CPU on NVIDIA.
 
 ## Getting it
 

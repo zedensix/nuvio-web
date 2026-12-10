@@ -1,0 +1,8 @@
+{
+	"bundle": {
+		"resources": {
+			"../mpv/": "mpv/",
+			"../native/build/libnuvio-mpv.dylib": "native/libnuvio-mpv.dylib"
+		}
+	}
+}

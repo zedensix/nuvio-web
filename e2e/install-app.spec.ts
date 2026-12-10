@@ -39,8 +39,8 @@ test("install app: choose the desktop app and get this computer's build", async 
 
 	await expect(
 		dialog.getByRole("link", { name: "Download for Windows" }),
-	).toHaveAttribute("href", `${RELEASE}win-x64-NuvioWeb-Setup.zip`);
-	await expect(dialog.getByRole("listitem")).toHaveCount(4);
+	).toHaveAttribute("href", `${RELEASE}win-x64-NuvioWeb-Setup.exe`);
+	await expect(dialog.getByRole("listitem")).toHaveCount(6);
 	await dialog.getByRole("button", { name: "Back" }).click();
 	await expect(dialog.getByRole("button", { name: /Web app/ })).toBeVisible();
 

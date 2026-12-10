@@ -1,32 +1,50 @@
 #!/usr/bin/env bash
-#MISE description="Build the desktop app from this checkout and install it (macOS)"
+#MISE description="Build the desktop app from this checkout and install it (macOS, Linux)"
 set -euo pipefail
-if [ "$(uname -s)" != "Darwin" ]; then
-  echo "mise run install only installs on macOS for now: build with 'bun run build:desktop' and run the installer in desktop/artifacts." >&2
-  exit 1
-fi
 bun install --frozen-lockfile
-unpacked="$PWD/desktop/build/unpacked"
-rm -rf "$unpacked"
-# desktop/scripts/post-build.ts moves the app there and fails the build on
-# purpose, before Hutch compresses it.
-NUVIO_UNPACKED_DIR="$unpacked" bun run build:desktop || true
-app="$(find "$unpacked" -maxdepth 1 -name '*.app' -print -quit 2>/dev/null || true)"
-if [ -z "$app" ]; then
-  echo "No app in $unpacked: the build failed before post-build.ts." >&2
-  exit 1
-fi
-name="$(basename "$app")"
-osascript -e "quit app \"${name%.app}\"" 2>/dev/null || true
-rm -rf "/Applications/$name"
-ditto "$app" "/Applications/$name"
-# ditto carries extended attributes over: a quarantine flag picked up anywhere
-# in the build (a downloaded mpv, a copied file) would make Gatekeeper refuse
-# the unsigned app. A read-only file (mpv's libMoltenVK) makes xattr fail even
-# with no flag on it: the check below is what decides.
-xattr -r -d com.apple.quarantine "/Applications/$name" 2>/dev/null || true
-if xattr -lr "/Applications/$name" | grep -q com.apple.quarantine; then
-  echo "/Applications/$name is still quarantined." >&2
-  exit 1
-fi
-echo "Installed /Applications/$name"
+release="$PWD/desktop/src-tauri/target/release"
+case "$(uname -s)" in
+  Darwin)
+    bun run build:desktop -- --bundles app
+    app="$(find "$release/bundle/macos" -maxdepth 1 -name '*.app' -print -quit)"
+    name="$(basename "$app")"
+    osascript -e "quit app \"${name%.app}\"" 2>/dev/null || true
+    rm -rf "/Applications/$name"
+    ditto "$app" "/Applications/$name"
+    # ditto carries extended attributes over: a quarantine flag picked up
+    # anywhere in the build (a downloaded mpv, a copied file) would make
+    # Gatekeeper refuse the unsigned app. A read-only file (mpv's libMoltenVK)
+    # makes xattr fail even with no flag on it: the check below is what decides.
+    xattr -r -d com.apple.quarantine "/Applications/$name" 2>/dev/null || true
+    if xattr -lr "/Applications/$name" | grep -q com.apple.quarantine; then
+      echo "/Applications/$name is still quarantined." >&2
+      exit 1
+    fi
+    echo "Installed /Applications/$name"
+    ;;
+  Linux)
+    # The app and its server, run against the system's WebKitGTK, GStreamer
+    # and mpv: what the AppImage can't promise on every distribution.
+    bun run build:desktop -- --no-bundle
+    lib="$HOME/.local/lib/nuvio-web"
+    pkill -x nuvio-web 2>/dev/null || true
+    mkdir -p "$lib" "$HOME/.local/share/applications" "$HOME/.local/share/icons/hicolor/512x512/apps"
+    install -m 755 "$release/nuvio-web" "$release/nuvio-web-server" "$lib/"
+    install -m 644 static/icon-512.png "$HOME/.local/share/icons/hicolor/512x512/apps/nuvio-web.png"
+    cat >"$HOME/.local/share/applications/nuvio-web.desktop" <<EOF
+[Desktop Entry]
+Type=Application
+Name=Nuvio Web
+Comment=Nuvio Web as a desktop app, with its own server built in.
+Exec=$lib/nuvio-web
+Icon=nuvio-web
+Categories=AudioVideo;Video;
+StartupWMClass=nuvio-web
+EOF
+    echo "Installed $lib/nuvio-web"
+    ;;
+  *)
+    echo "mise run install builds and installs on macOS and Linux: elsewhere, run 'bun run build:desktop' and the installer in desktop/src-tauri/target/release/bundle." >&2
+    exit 1
+    ;;
+esac

@@ -34,7 +34,10 @@ import { createRequestScope, serverServices } from "#lib/services/server.js";
 import type { StoredSession } from "#lib/services/session.service.js";
 import { SESSION_STORE } from "#lib/services/session-store.service.js";
 import { dev } from "$app/env";
-import { NUVIO_ALLOW_CUSTOM_BACKENDS } from "$app/env/private";
+import {
+	NUVIO_ALLOW_CUSTOM_BACKENDS,
+	NUVIO_DESKTOP_APP,
+} from "$app/env/private";
 
 /**
  * Resolved per call rather than at module load: `handleError` can fire before
@@ -58,7 +61,14 @@ const CONTENT_SECURITY_POLICY = [
 	"img-src 'self' https: http: data: blob:",
 	"media-src 'self' https: blob:",
 	"font-src 'self' data:",
-	dev ? "connect-src 'self' https: ws: wss:" : "connect-src 'self' https:",
+	[
+		"connect-src 'self' https:",
+		dev ? "ws: wss:" : "",
+		// The desktop window's calls to the app (http://ipc.localhost on Windows).
+		NUVIO_DESKTOP_APP ? "ipc: http://ipc.localhost" : "",
+	]
+		.filter(Boolean)
+		.join(" "),
 	"worker-src 'self' blob:",
 	"frame-src https://www.youtube-nocookie.com",
 	"frame-ancestors 'none'",

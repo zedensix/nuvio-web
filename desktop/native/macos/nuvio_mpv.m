@@ -1,6 +1,6 @@
 // libmpv drawing under the app's web view, in the same window. The page shows
 // through where it is transparent, so the player's own controls sit over the
-// video. Called from the Bun shell through bun:ffi; every AppKit call hops to
+// video. Called from the Tauri shell (src-tauri/src/engine/native.rs); every AppKit call hops to
 // the main thread, libmpv's client API is thread-safe.
 //
 // Nothing the shell calls waits on mpv's core: a synchronous get or set queues

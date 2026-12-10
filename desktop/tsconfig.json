@@ -9,11 +9,7 @@
 		"verbatimModuleSyntax": true,
 		"noEmit": true,
 		"strict": true,
-		"skipLibCheck": true,
-		"paths": {
-			"electrobun": ["./.hutch/devkit/api/sdks/main/index.ts"],
-			"electrobun/main": ["./.hutch/devkit/api/sdks/main/index.ts"]
-		}
+		"skipLibCheck": true
 	},
-	"include": ["src/**/*", "scripts/**/*", "*.config.ts"]
+	"include": ["scripts/**/*"]
 }

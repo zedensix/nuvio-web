@@ -147,6 +147,23 @@ repos:
         require_serial: true
         files: \.(ts|tsx|js|jsx|mjs|cjs|json|jsonc|css|svelte|html)$
 
+      - id: rustfmt
+        name: Format (Rust, the desktop shell)
+        entry: cargo fmt --manifest-path desktop/src-tauri/Cargo.toml
+        language: system
+        pass_filenames: false
+        files: ^desktop/src-tauri/.*\.rs$
+
+      - id: clippy
+        name: Lint (Rust, the desktop shell)
+        entry:
+          cargo clippy --manifest-path desktop/src-tauri/Cargo.toml
+          --all-targets -- -D warnings
+        language: system
+        pass_filenames: false
+        stages: [pre-push]
+        files: ^desktop/src-tauri/
+
       - id: format-md
         name: Formatting (Markdown, YAML)
         entry: bunx prettier --log-level warn --write
@@ -192,7 +209,7 @@ repos:
         language: system
         pass_filenames: false
         stages: [pre-push]
-        files: ^(src/|scripts/|desktop/src/|vitest\.config\.ts$)
+        files: ^(src/|scripts/|vitest\.config\.ts$)
 
   # The CLAUDE.md conventions no linter knows about. Each is at zero occurrences
   # today: guards against regression, not a cleanup backlog.

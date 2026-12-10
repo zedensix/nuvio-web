@@ -7,9 +7,11 @@ export interface Installer {
 export const INSTALLERS = [
 	{ file: "macos-arm64-NuvioWeb.dmg", label: "macOS (Apple Silicon)" },
 	{ file: "macos-x64-NuvioWeb.dmg", label: "macOS (Intel)" },
-	{ file: "win-x64-NuvioWeb-Setup.zip", label: "Windows" },
-	{ file: "linux-x64-NuvioWeb-Setup.tar.gz", label: "Linux (x64)" },
-	{ file: "linux-arm64-NuvioWeb-Setup.tar.gz", label: "Linux (ARM64)" },
+	{ file: "win-x64-NuvioWeb-Setup.exe", label: "Windows" },
+	{ file: "linux-x64-NuvioWeb.AppImage", label: "Linux (x64)" },
+	{ file: "linux-arm64-NuvioWeb.AppImage", label: "Linux (ARM64)" },
+	{ file: "linux-x64-NuvioWeb.deb", label: "Debian / Ubuntu (x64)" },
+	{ file: "linux-arm64-NuvioWeb.deb", label: "Debian / Ubuntu (ARM64)" },
 ] as const satisfies readonly Installer[];
 
 export function installerUrl(installer: Installer): string {

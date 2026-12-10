@@ -37,23 +37,23 @@ describe("matchInstaller", () => {
 
 	it("gives Windows its only build, ARM included", () => {
 		expect(file({ userAgent: WINDOWS_UA, platform: "Windows" })).toBe(
-			"win-x64-NuvioWeb-Setup.zip",
+			"win-x64-NuvioWeb-Setup.exe",
 		);
 		expect(
 			file({ userAgent: WINDOWS_UA, platform: "Windows", architecture: "arm" }),
-		).toBe("win-x64-NuvioWeb-Setup.zip");
+		).toBe("win-x64-NuvioWeb-Setup.exe");
 	});
 
 	it("tells Linux x64 from ARM64", () => {
 		expect(file({ userAgent: LINUX_UA, platform: "Linux x86_64" })).toBe(
-			"linux-x64-NuvioWeb-Setup.tar.gz",
+			"linux-x64-NuvioWeb.AppImage",
 		);
 		expect(file({ userAgent: LINUX_ARM_UA, platform: "Linux aarch64" })).toBe(
-			"linux-arm64-NuvioWeb-Setup.tar.gz",
+			"linux-arm64-NuvioWeb.AppImage",
 		);
 		expect(
 			file({ userAgent: LINUX_UA, platform: "Linux", architecture: "arm" }),
-		).toBe("linux-arm64-NuvioWeb-Setup.tar.gz");
+		).toBe("linux-arm64-NuvioWeb.AppImage");
 	});
 
 	it("has nothing for phones and tablets", () => {
@@ -69,9 +69,9 @@ describe("matchInstaller", () => {
 describe("installerUrl", () => {
 	it("points at the latest stable release", () => {
 		expect(
-			installerUrl({ file: "win-x64-NuvioWeb-Setup.zip", label: "Windows" }),
+			installerUrl({ file: "win-x64-NuvioWeb-Setup.exe", label: "Windows" }),
 		).toBe(
-			"https://github.com/zedensix/nuvio-web/releases/latest/download/win-x64-NuvioWeb-Setup.zip",
+			"https://github.com/zedensix/nuvio-web/releases/latest/download/win-x64-NuvioWeb-Setup.exe",
 		);
 	});
 });

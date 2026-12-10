@@ -10,7 +10,7 @@
 		"build": "vite build",
 		"start": "./build/server",
 		"preview": "vite preview",
-		"prepare": "prek install --allow-missing-config || true; bun run i18n || echo ''; svelte-kit sync || echo ''; (cd desktop && electrobun prepare)",
+		"prepare": "prek install --allow-missing-config || true; bun run i18n || echo ''; svelte-kit sync || echo ''",
 		"sync": "bun run i18n && (svelte-kit sync || echo '')",
 		"lint": "prek run --all-files",
 		"i18n": "paraglide-js compile --silent --project ./project.inlang --outdir ./src/lib/i18n/paraglide --strategy cookie custom-htmlLang preferredLanguage baseLocale",
@@ -28,8 +28,11 @@
 		"test:ios": "playwright test --config playwright.ios.config.ts",
 		"screenshots": "playwright test --project=showcase && bun run graphics",
 		"graphics": "bun run scripts/feature-graphic.ts",
-		"dev:desktop": "cd desktop && electrobun dev",
-		"build:desktop": "cd desktop && electrobun build --env=stable"
+		"dev:desktop": "cd desktop && tauri dev",
+		"build:desktop": "cd desktop && tauri build",
+		"test:desktop": "cargo test --manifest-path desktop/src-tauri/Cargo.toml",
+		"install:desktop": ".mise/tasks/install",
+		"logs:desktop": "sqlite3 -box \"${TMPDIR:-/tmp}/nuvio-web-desktop-$(id -u)/logs.sqlite\" \"SELECT at, source, level, message, substr(data, 1, 200) AS data FROM logs WHERE run = (SELECT max(run) FROM logs) AND level != 'debug' ORDER BY id\""
 	},
 	"devDependencies": {
 		"@axe-core/playwright": "4.14.1",
@@ -46,6 +49,7 @@
 		"@tailwindcss/language-server": "0.16.0",
 		"@tailwindcss/typography": "0.5.20",
 		"@tailwindcss/vite": "4.3.5",
+		"@tauri-apps/cli": "2.13.0",
 		"@types/bun": "1.4.5",
 		"@types/node": "26.6.11",
 		"@types/nodemailer": "8.0.2",
@@ -54,7 +58,6 @@
 		"appium-xcuitest-driver": "13.8.6",
 		"bits-ui": "2.24.0",
 		"clsx": "2.1.1",
-		"electrobun": "2.0.8",
 		"fake-indexeddb": "6.2.9",
 		"markdownlint-cli2": "0.24.2",
 		"mode-watcher": "1.1.0",

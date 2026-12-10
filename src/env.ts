@@ -66,6 +66,11 @@ export const variables = defineEnvVars({
 			"'true' lets anyone signing in use a backend of their own until an admin decides otherwise on /admin (the desktop app sets it). Unset means custom backends start off.",
 		schema: (value: string | undefined) => value === "true",
 	},
+	NUVIO_DESKTOP_APP: {
+		description:
+			"'true' when the desktop app runs this server: its window's IPC to the app (ipc: URLs) gets through the Content-Security-Policy. Unset everywhere else.",
+		schema: (value: string | undefined) => value === "true",
+	},
 	NUVIO_DOWNLOADS_DIR: {
 		description:
 			"A folder this server downloads titles into for offline viewing, played back from there (the desktop app sets it to the system's videos folder). Unset means downloads stay in each browser's own storage.",

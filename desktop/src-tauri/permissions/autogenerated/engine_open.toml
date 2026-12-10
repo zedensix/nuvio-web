@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-engine-open"
+description = "Enables the engine_open command without any pre-configured scope."
+commands.allow = ["engine_open"]
+
+[[permission]]
+identifier = "deny-engine-open"
+description = "Denies the engine_open command without any pre-configured scope."
+commands.deny = ["engine_open"]

@@ -1,10 +1,8 @@
-.hutch/
 node_modules/
-build/
-artifacts/
-icon.iconset/
-.cottontail-tmp/
-server/
 mpv/
 .cache/
 native/build/
+splash/logo.webp
+src-tauri/target/
+src-tauri/binaries/
+src-tauri/gen/

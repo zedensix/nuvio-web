@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-engine-close"
+description = "Enables the engine_close command without any pre-configured scope."
+commands.allow = ["engine_close"]
+
+[[permission]]
+identifier = "deny-engine-close"
+description = "Denies the engine_close command without any pre-configured scope."
+commands.deny = ["engine_close"]
