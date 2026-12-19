@@ -17,8 +17,13 @@ RUN bun run build
 # (Bun runtime embedded) into the single self-contained /app/dist/server binary.
 FROM debian:bookworm-slim
 
+ARG INSTALL_FFMPEG=false
+
 RUN apt-get update \
     && apt-get install -y --no-install-recommends ca-certificates curl \
+    && if [ "$INSTALL_FFMPEG" = "true" ]; then \
+        apt-get install -y --no-install-recommends ffmpeg; \
+    fi \
     && rm -rf /var/lib/apt/lists/* \
     && useradd --system --create-home --uid 10001 app
 

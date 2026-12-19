@@ -6,6 +6,7 @@ import { LOCAL_DOWNLOADS } from "#lib/downloads/tokens.js";
 import { refreshSession } from "#lib/nuvio/backend.js";
 import { WatchParties } from "#lib/party/parties.js";
 import { PARTIES } from "#lib/party/tokens.js";
+import { resolveServerTranscodeEnabled } from "#lib/server/transcode.js";
 import { registerUserDataServices } from "#lib/userdata/server.js";
 import { dev } from "$app/env";
 import {
@@ -15,6 +16,7 @@ import {
 	NUVIO_LOG_FORMAT,
 	NUVIO_LOG_LEVEL,
 	NUVIO_REDIS_URL,
+	NUVIO_SERVER_TRANSCODE,
 	NUVIO_SESSION_SECRET,
 } from "$app/env/private";
 import { resolve } from "$app/paths";
@@ -44,6 +46,7 @@ import {
 	NUVIO_TOKENS,
 	RATE_LIMITER,
 	REQUEST_EVENT,
+	SERVER_TRANSCODE,
 	SESSION,
 	SESSION_SECRET,
 } from "./tokens.ts";
@@ -135,6 +138,13 @@ serverServices
 					c.get(LOGGER).scoped("LocalDownloads"),
 				)
 			: null,
+	)
+	// Server-side ffmpeg transcode fallback: opt-in only, and off if binaries are missing.
+	.register(SERVER_TRANSCODE, (c) =>
+		resolveServerTranscodeEnabled(
+			NUVIO_SERVER_TRANSCODE,
+			c.get(LOGGER).scoped("Transcode"),
+		),
 	)
 	.register(PARTIES, () => new WatchParties())
 	.register(

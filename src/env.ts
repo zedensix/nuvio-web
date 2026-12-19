@@ -71,6 +71,11 @@ export const variables = defineEnvVars({
 			"A folder this server downloads titles into for offline viewing, played back from there (the desktop app sets it to the system's videos folder). Unset means downloads stay in each browser's own storage.",
 		schema: (value: string | undefined) => value?.trim() ?? "",
 	},
+	NUVIO_SERVER_TRANSCODE: {
+		description:
+			"'true' lets the server probe and transcode streams with ffmpeg when the browser cannot decode them directly. Unset or 'false' (default) keeps streamed media in the browser or on the user's device.",
+		schema: (value: string | undefined) => value === "true",
+	},
 	NUVIO_REDIS_URL: {
 		description:
 			"A Redis server (redis://[user:password@]host:port[/db], rediss:// for TLS) the server keeps its caches in, so they outlive a restart. Unset means they live in memory.",

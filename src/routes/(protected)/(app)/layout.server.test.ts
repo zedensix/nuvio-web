@@ -12,12 +12,18 @@ vi.mock("#lib/settings/settings-data.js", () => ({
 
 import { LOCAL_DOWNLOADS } from "#lib/downloads/tokens.js";
 import { MemoryCache } from "#lib/services/cache.service.js";
-import { CACHE, Container } from "#lib/services/index.js";
+import { CACHE, Container, SERVER_TRANSCODE } from "#lib/services/index.js";
 import { load } from "./+layout.server.ts";
 
-function call(profileId: number | null, pinEnabled = false, onDisk = false) {
+function call(
+	profileId: number | null,
+	pinEnabled = false,
+	onDisk = false,
+	serverTranscode = false,
+) {
 	const services = new Container("test")
 		.provide(LOCAL_DOWNLOADS, onDisk ? ({} as never) : null)
+		.provide(SERVER_TRANSCODE, serverTranscode)
 		.provide(CACHE, new MemoryCache());
 	return load({
 		locals: {
@@ -46,6 +52,15 @@ describe("(app) layout", () => {
 		await expect(call(2)).resolves.toMatchObject({ downloadsOnDisk: false });
 		await expect(call(2, false, true)).resolves.toMatchObject({
 			downloadsOnDisk: true,
+		});
+	});
+
+	it("exposes whether server-side transcoding is enabled", async () => {
+		await expect(call(2)).resolves.toMatchObject({
+			serverTranscodeEnabled: false,
+		});
+		await expect(call(2, false, false, true)).resolves.toMatchObject({
+			serverTranscodeEnabled: true,
 		});
 	});
 
