@@ -75,6 +75,11 @@ export type ProfileInput = Override<
 	{ avatar_id?: string | null }
 >;
 
+export interface VerifyProfilePinResult {
+	unlocked: boolean;
+	retryAfterSeconds: number;
+}
+
 // Addons
 
 export type Addon = Row<Api.ListAddonsResponse>;

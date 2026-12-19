@@ -4,7 +4,6 @@
 	import PlusIcon from "@lucide/svelte/icons/plus";
 	import Trash2Icon from "@lucide/svelte/icons/trash-2";
 	import { onMount } from "svelte";
-	import { toast } from "svelte-sonner";
 	import ProfileAvatar from "#lib/components/chrome/profile-avatar.svelte";
 	import { Button } from "#lib/components/ui/button/index.js";
 	import * as Dialog from "#lib/components/ui/dialog/index.js";
@@ -80,11 +79,13 @@
 	// Manage mode: tiles open an editor instead of selecting the profile.
 	let manage = $state(false);
 	let editing = $state<ProfileView | null>(null);
+	let unlocking = $state<ProfileView | null>(null);
 	let deleteConfirmOpen = $state(false);
 
 	// A save or delete redirects back here, which keeps this component (and its open dialogs) alive.
 	afterNavigate(() => {
 		editing = null;
+		unlocking = null;
 		deleteConfirmOpen = false;
 	});
 	let editName = $state("");
@@ -94,6 +95,9 @@
 
 	const editNameIssue = $derived(
 		updateProfile.fields.name.issues()?.[0]?.message,
+	);
+	const editPinIssue = $derived(
+		updateProfile.fields.pin.issues()?.[0]?.message,
 	);
 	const deleteIssue = $derived(
 		deleteProfile.fields.profileId.issues()?.[0]?.message,
@@ -164,8 +168,7 @@
 			{:else if profile.pin_enabled}
 				<button
 					type="button"
-					onclick={() =>
-						toast.info(m.profiles_pin_locked({ name: profile.name }))}
+					onclick={() => (unlocking = profile)}
 					class="group flex w-full max-w-36 flex-col sm:w-28 items-center gap-3 rounded-2xl p-2 outline-none focus-visible:ring-2 focus-visible:ring-ring"
 				>
 					<div
@@ -448,6 +451,25 @@
 							)}
 						/>
 					{/if}
+
+					{#if editing.pin_enabled && !(data.pinVerified && data.profileId === editing.profile_index)}
+						<Field.Field data-invalid={editPinIssue ? true : undefined}>
+							<Field.FieldLabel for="edit-pin">{m.profiles_pin_label()}</Field.FieldLabel>
+							<Input
+								id="edit-pin"
+								inputmode="numeric"
+								autocomplete="off"
+								placeholder={m.profiles_pin_placeholder()}
+								{...updateProfile.fields.pin.as("password")}
+							/>
+							<Field.FieldDescription>
+								{m.profiles_pin_edit_hint()}
+							</Field.FieldDescription>
+							{#if editPinIssue}
+								<Field.FieldError>{editPinIssue}</Field.FieldError>
+							{/if}
+						</Field.Field>
+					{/if}
 				</Field.FieldGroup>
 
 				<Dialog.Footer class="mt-6">
@@ -513,6 +535,75 @@
 					<Button type="submit" variant="destructive" disabled={remove.pending > 0}>
 						{#if remove.pending > 0}<Spinner data-icon="inline-start" />{/if}
 						{m.profiles_delete_confirm()}
+					</Button>
+				</Dialog.Footer>
+			</form>
+		{/if}
+	</Dialog.Content>
+</Dialog.Root>
+
+<Dialog.Root
+	open={unlocking !== null}
+	onOpenChange={(open) => {
+		if (!open) {
+			unlocking = null;
+		}
+	}}
+>
+	<Dialog.Content class="dark sm:max-w-md">
+		<Dialog.Header>
+			<Dialog.Title>
+				{m.profiles_pin_title({ name: unlocking?.name ?? "" })}
+			</Dialog.Title>
+			<Dialog.Description>
+				{m.profiles_pin_description({ name: unlocking?.name ?? "" })}
+			</Dialog.Description>
+		</Dialog.Header>
+
+		{#if unlocking}
+			{@const unlockForm = selectProfile.for(`pin-${unlocking.profile_index}`)}
+			{@const pinIssue = unlockForm.fields.pin.issues()?.[0]?.message}
+			<form {...unlockForm}>
+				<input
+					{...unlockForm.fields.profileId.as(
+						"hidden",
+						String(unlocking.profile_index),
+					)}
+				/>
+				<input {...unlockForm.fields.redirectTo.as("hidden", redirectTo)} />
+				<input {...unlockForm.fields.remember.as("hidden", "")} />
+				<Field.FieldGroup>
+					<Field.Field data-invalid={pinIssue ? true : undefined}>
+						<Field.FieldLabel for="unlock-pin">
+							{m.profiles_pin_label()}
+						</Field.FieldLabel>
+						<Input
+							id="unlock-pin"
+							inputmode="numeric"
+							autocomplete="off"
+							autofocus
+							placeholder={m.profiles_pin_placeholder()}
+							{...unlockForm.fields.pin.as("password")}
+						/>
+						{#if pinIssue}
+							<Field.FieldError>{pinIssue}</Field.FieldError>
+						{/if}
+					</Field.Field>
+				</Field.FieldGroup>
+
+				<Dialog.Footer class="mt-6">
+					<Button
+						type="button"
+						variant="ghost"
+						onclick={() => (unlocking = null)}
+					>
+						{m.common_cancel()}
+					</Button>
+					<Button type="submit" disabled={unlockForm.pending > 0}>
+						{#if unlockForm.pending > 0}
+							<Spinner data-icon="inline-start" />
+						{/if}
+						{m.profiles_pin_unlock()}
 					</Button>
 				</Dialog.Footer>
 			</form>

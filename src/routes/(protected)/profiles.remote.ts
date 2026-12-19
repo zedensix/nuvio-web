@@ -14,6 +14,7 @@ import { form, getRequestEvent } from "$app/server";
 const MAX_PROFILES = 6;
 
 const redirectTo = v.optional(v.string(), "");
+const profilePin = v.optional(v.string(), "");
 
 // The picker's "remember" switch: "1" or "", and remembered when the field is absent.
 const rememberChoice = v.pipe(
@@ -53,16 +54,54 @@ function toInput(profile: Profile): ProfileInput {
 	};
 }
 
+async function verifyProfilePinOrFail(
+	locals: App.Locals,
+	profileId: number,
+	pin: string | undefined,
+): Promise<string | null> {
+	const trimmed = (pin ?? "").trim();
+	if (!trimmed) {
+		return m.profiles_pin_required();
+	}
+	try {
+		const result = await locals.nuvio.profiles.verifyPin(profileId, trimmed);
+		if (result.retryAfterSeconds > 0) {
+			return m.profiles_pin_locked_retry({
+				seconds: String(result.retryAfterSeconds),
+			});
+		}
+		if (!result.unlocked) {
+			return m.profiles_pin_invalid();
+		}
+		return null;
+	} catch {
+		return m.profiles_pin_verify_failed();
+	}
+}
+
 export const selectProfile = form(
-	v.object({ profileId: profileIndex, redirectTo, remember: rememberChoice }),
-	async ({ profileId, redirectTo: target, remember }) => {
+	v.object({
+		profileId: profileIndex,
+		redirectTo,
+		remember: rememberChoice,
+		pin: profilePin,
+	}),
+	async ({ profileId, redirectTo: target, remember, pin }, issue) => {
 		const { locals } = getRequestEvent();
 		const profiles = await locals.nuvio.profiles.list();
 		const picked = profiles.find(
 			(profile) => profile.profile_index === profileId,
 		);
-		if (!picked || picked.pin_enabled) {
+		if (!picked) {
 			redirect(303, resolve("profiles"));
+		}
+		if (picked.pin_enabled) {
+			const errorMessage = await verifyProfilePinOrFail(locals, profileId, pin);
+			if (errorMessage) {
+				invalid(issue.pin(errorMessage));
+			}
+			locals.services.get(SESSION).writeProfileId(profileId, false, true);
+			redirect(303, safeTarget(target));
 		}
 		locals.services.get(SESSION).writeProfileId(profileId, remember);
 		redirect(303, safeTarget(target));
@@ -121,8 +160,12 @@ export const updateProfile = form(
 		),
 		avatarId: v.optional(v.string()),
 		usesPrimaryAddons: v.optional(v.string()),
+		pin: profilePin,
 	}),
-	async ({ profileId, name, colorHex, avatarId, usesPrimaryAddons }, issue) => {
+	async (
+		{ profileId, name, colorHex, avatarId, usesPrimaryAddons, pin },
+		issue,
+	) => {
 		const { locals } = getRequestEvent();
 		const existing = await locals.nuvio.profiles.list();
 		const target = existing.find(
@@ -131,8 +174,14 @@ export const updateProfile = form(
 		if (!target) {
 			invalid(issue.name(m.profiles_error_gone()));
 		}
-		if (target.pin_enabled) {
-			invalid(issue.name(m.profiles_error_locked()));
+		if (
+			target.pin_enabled &&
+			!(locals.pinVerified && locals.profileId === profileId)
+		) {
+			const errorMessage = await verifyProfilePinOrFail(locals, profileId, pin);
+			if (errorMessage) {
+				invalid(issue.pin(errorMessage));
+			}
 		}
 
 		const nextUsesPrimary =

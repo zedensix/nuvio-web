@@ -36,6 +36,7 @@ import type {
 	RpcResult,
 	SyncOverview,
 	UnauthenticatedRpcName,
+	VerifyProfilePinResult,
 	WatchedItem,
 	WatchedItemDeltaEvent,
 	WatchedItemKey,
@@ -297,6 +298,50 @@ export class NuvioClient {
 			this.rpc("sync_push_profiles", params),
 		deleteData: (profileId: number): Promise<void> =>
 			this.rpc("sync_delete_profile_data", { p_profile_id: profileId }),
+		verifyPin: async (
+			profileId: number,
+			pin: string,
+		): Promise<VerifyProfilePinResult> => {
+			try {
+				const raw = await this.http<unknown>(
+					`${this.baseUrl}/rest/v1/rpc/verify_profile_pin`,
+					{
+						method: "POST",
+						body: JSON.stringify({
+							p_profile_id: profileId,
+							p_pin: pin,
+						}),
+					},
+				);
+				const row = (Array.isArray(raw) ? raw[0] : raw) as
+					| {
+							unlocked?: unknown;
+							retry_after_seconds?: unknown;
+							retryAfterSeconds?: unknown;
+					  }
+					| null
+					| undefined;
+				const retryRaw = Number(
+					row?.retry_after_seconds ?? row?.retryAfterSeconds ?? 0,
+				);
+				return {
+					unlocked: Boolean(row?.unlocked),
+					retryAfterSeconds: Number.isFinite(retryRaw)
+						? Math.max(0, Math.trunc(retryRaw))
+						: 0,
+				};
+			} catch (err) {
+				if (err instanceof NuvioApiError) {
+					if (err.status === 429) {
+						return { unlocked: false, retryAfterSeconds: 60 };
+					}
+					if (err.status === 400 || err.status === 401 || err.status === 403) {
+						return { unlocked: false, retryAfterSeconds: 0 };
+					}
+				}
+				throw err;
+			}
+		},
 	};
 
 	// Addons
