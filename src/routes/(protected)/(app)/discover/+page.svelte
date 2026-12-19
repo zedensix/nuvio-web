@@ -4,6 +4,7 @@
 	import LayoutGridIcon from "@lucide/svelte/icons/layout-grid";
 	import ShapesIcon from "@lucide/svelte/icons/shapes";
 	import TvIcon from "@lucide/svelte/icons/tv";
+	import { untrack } from "svelte";
 	import { browseCatalog } from "#lib/addons/addons.remote.js";
 	import type { MetaPreview } from "#lib/addons/index.js";
 	import EmptyState from "#lib/components/feedback/empty-state.svelte";
@@ -12,6 +13,7 @@
 	import FilterDrawer from "#lib/components/layout/filter-drawer.svelte";
 	import MediaGrid from "#lib/components/media/grid.svelte";
 	import { Button } from "#lib/components/ui/button/index.js";
+	import { captureScrollY, restoreScrollY } from "#lib/core/scroll.js";
 	import { streamed } from "#lib/core/stream.svelte.js";
 	import { pageTitle } from "#lib/core/title.svelte.js";
 	import { m } from "#lib/i18n/index.js";
@@ -19,6 +21,7 @@
 	import { goto, invalidateAll } from "$app/navigation";
 	import { resolve } from "$app/paths";
 	import { navigating, page } from "$app/state";
+	import type { Snapshot } from "./$types";
 
 	pageTitle.set(m.nav_discover());
 
@@ -152,27 +155,68 @@
 		null as Awaited<typeof data.firstPage>,
 	);
 	const firstPage = $derived(firstPageStream.current);
-	const loadingFirst = $derived(!firstPageStream.ready);
-	const firstPageFailed = $derived(firstPageStream.ready && firstPage === null);
+	let restoredFirstPage = $state<MetaPreview[] | null>(null);
+	const baseMetas = $derived(firstPage?.metas ?? restoredFirstPage ?? []);
+	const loadingFirst = $derived(
+		!firstPageStream.ready && restoredFirstPage === null,
+	);
+	const firstPageFailed = $derived(
+		firstPageStream.ready && firstPage === null && restoredFirstPage === null,
+	);
 
 	let more = $state<MetaPreview[]>([]);
 	let loadingMore = $state(false);
 	let exhausted = $state(false);
 
-	// reset appended pages whenever the catalog / genre changes
+	// Reset appended pages only when the active catalog / genre actually changes,
+	// so snapshot-restored items survive Back navigation.
+	const filterKey = $derived(`${selectedKey ?? ""}|${genre}`);
+	let activeFilterKey = $state(
+		untrack(() => `${data.selectedKey ?? ""}|${data.genre ?? ""}`),
+	);
 	$effect(() => {
-		void selectedKey;
-		void genre;
-		more = [];
-		exhausted = false;
+		if (filterKey !== activeFilterKey) {
+			activeFilterKey = filterKey;
+			restoredFirstPage = null;
+			more = [];
+			exhausted = false;
+		}
 	});
+
+	interface DiscoverSnapshot {
+		key: string;
+		firstPageMetas: MetaPreview[];
+		more: MetaPreview[];
+		exhausted: boolean;
+		scrollY: number;
+	}
+
+	export const snapshot: Snapshot<DiscoverSnapshot> = {
+		capture: () => ({
+			key: filterKey,
+			firstPageMetas: baseMetas,
+			more,
+			exhausted,
+			scrollY: captureScrollY(),
+		}),
+		restore: (saved) => {
+			if (saved?.key !== filterKey) {
+				return;
+			}
+			activeFilterKey = saved.key;
+			restoredFirstPage = saved.firstPageMetas;
+			more = saved.more;
+			exhausted = saved.exhausted;
+			restoreScrollY(saved.scrollY);
+		},
+	};
 
 	// Pages overlap when the catalog shifts between requests : a title seen on
 	// page one comes back on page two, and the grid's keyed `{#each}` throws on
 	// the repeat. `skip` still counts what the addon sent, not what we kept.
 	const items = $derived.by(() => {
 		const seen = new Set<string>();
-		return [...(firstPage?.metas ?? []), ...more].filter((meta) => {
+		return [...baseMetas, ...more].filter((meta) => {
 			const key = `${meta.type}:${meta.id}`;
 			if (seen.has(key)) {
 				return false;
@@ -193,7 +237,7 @@
 				type: selected.type,
 				id: selected.id,
 				genre: genre || undefined,
-				skip: (firstPage?.metas.length ?? 0) + more.length,
+				skip: baseMetas.length + more.length,
 			});
 			if (next.metas.length === 0) {
 				exhausted = true;
@@ -288,7 +332,7 @@
     {:else}
       <MediaGrid {items} loading={loadingMore} skeletonCount={6} />
 
-      {#if !exhausted && (firstPage?.metas.length ?? 0) > 0}
+      {#if !exhausted && baseMetas.length > 0}
         <div class="flex justify-center pt-2">
           <Button variant="outline" disabled={loadingMore} onclick={loadMore}>
             {loadingMore ? m.common_loading() : m.discover_load_more()}

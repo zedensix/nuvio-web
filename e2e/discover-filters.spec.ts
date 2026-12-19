@@ -69,3 +69,38 @@ test("discover: picking a genre lands on it, and All clears it", async ({
 
 	expect(errors, "runtime errors").toEqual([]);
 });
+
+test("discover: preserves loaded pages and scroll across detail back navigation", async ({
+	page,
+}) => {
+	const errors = collectRuntimeErrors(page);
+	await page.goto("/discover");
+
+	const posters = page.getByRole("link", { name: /, (?:movie|series)\b/ });
+	await expect(posters.first()).toBeVisible({ timeout: 20_000 });
+	const initialCount = await posters.count();
+
+	const loadMore = page.getByRole("button", { name: "Load more" });
+	await expect(loadMore).toBeVisible();
+	await loadMore.click();
+
+	await expect
+		.poll(() => posters.count(), { timeout: 20_000 })
+		.toBeGreaterThan(initialCount);
+	const expandedCount = await posters.count();
+
+	const target = posters.nth(initialCount);
+	await target.scrollIntoViewIfNeeded();
+	const savedScrollY = await page.evaluate(() => window.scrollY);
+	await target.click();
+	await expect(page).toHaveURL(/\/detail\//);
+
+	await page.goBack();
+	await expect(page).toHaveURL(/\/discover/);
+	await expect(posters).toHaveCount(expandedCount, { timeout: 10_000 });
+	await expect
+		.poll(() => page.evaluate(() => window.scrollY), { timeout: 10_000 })
+		.toBeGreaterThan(Math.max(0, savedScrollY - 150));
+
+	expect(errors, "runtime errors").toEqual([]);
+});
