@@ -1,5 +1,23 @@
 # Changelog
 
+## [1.0.43](https://github.com/zedensix/nuvio-web/compare/v1.0.42...v1.0.43) (2026-12-19)
+
+### Bug Fixes
+
+* **deps:** update dependency @sentry/browser to v11.28.0 (#71) ([d421e77](https://github.com/zedensix/nuvio-web/commit/d421e77b78abb4af8b04bedb5fdf4fc03954369b))
+* **player:** stop the surround fold-down clipping in the audio fix (#114) ([01f7d5d](https://github.com/zedensix/nuvio-web/commit/01f7d5d7c23868fa2236737fd6ff313794b9bb5b))
+* **collections:** keep the folder count readable on an accent pill (#117) ([42ecf7b](https://github.com/zedensix/nuvio-web/commit/42ecf7bd839f5f7e9130a92851ddeeabff145cc3))
+* **watch:** trust the meta's season and episode over parsed episode ids (#111) ([c1e3094](https://github.com/zedensix/nuvio-web/commit/c1e3094d045a7fc72134d498f54af6a85a87461f))
+* **player:** bump mediabunny to 1.66.8 to stop MKV audio drifting (#115) ([1391911](https://github.com/zedensix/nuvio-web/commit/13919110830bb242bd989380762d451d73948808))
+* **watch:** collapse duplicate continue-watching entries for one show (#112) ([7b0a832](https://github.com/zedensix/nuvio-web/commit/7b0a83240cce9821aa2198957eea65c6f819fe5c))
+* **downloads:** resume a download the OS froze instead of failing it (#113) ([d71cba8](https://github.com/zedensix/nuvio-web/commit/d71cba899d4bfa5da0d4f96c6b0b16cafa4cf6c2))
+* **deps:** update dependencies, drop unused ones and port the adapter patch ([713d1c4](https://github.com/zedensix/nuvio-web/commit/713d1c48f984b413258b10b2aec3d3ba406b167f))
+* **deps:** update dependency nodemailer to v10.6.4 (#106) ([02fbcd5](https://github.com/zedensix/nuvio-web/commit/02fbcd525e033b2c8cab82838d9eae3369b5b599))
+
+### Documentation
+
+* ORIGIN still overrides the request origin, leave it unset (#116) ([3dc9aae](https://github.com/zedensix/nuvio-web/commit/3dc9aae94b809eb58b546aa42db568c034fa7569))
+
 ## [1.0.42](https://github.com/zedensix/nuvio-web/compare/v1.0.41...v1.0.42) (2026-12-06)
 
 ### Features
