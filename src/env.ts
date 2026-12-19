@@ -76,6 +76,11 @@ export const variables = defineEnvVars({
 			"A Redis server (redis://[user:password@]host:port[/db], rediss:// for TLS) the server keeps its caches in, so they outlive a restart. Unset means they live in memory.",
 		schema: (value: string | undefined) => value?.trim() ?? "",
 	},
+	NUVIO_TMDB_API_KEY: {
+		description:
+			"Optional TMDB v3 API key or v4 read-access token for actor search and person filmographies when no metadata addon provides them.",
+		schema: (value: string | undefined) => value?.trim() ?? "",
+	},
 	NUVIO_SENTRY_DSN: {
 		description:
 			"Sentry DSN the browser reports uncaught client errors to (any Sentry-compatible ingest, e.g. Homerun's). Unset means client errors are only logged to the console.",

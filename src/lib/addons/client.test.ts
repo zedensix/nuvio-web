@@ -446,6 +446,63 @@ describe("getMeta", () => {
 		expect(result?.meta.writer).toEqual(["Hampton"]);
 	});
 
+	it("normalizes app_extras cast/crew and derives flat cast when absent", async () => {
+		const result = await client(
+			[installed()],
+			fetchStub([
+				[
+					"/meta/",
+					{
+						meta: {
+							id: "tt0071154",
+							type: "movie",
+							name: "Appassionata",
+							app_extras: {
+								cast: [
+									{
+										name: "Ornella Muti",
+										character: "Eugenia Rutelli",
+										photo:
+											"https://image.tmdb.org/t/p/w276_and_h350_face/muti.jpg",
+										tmdbId: 27_163,
+									},
+									{
+										name: "Ornella Muti",
+										character: "Duplicate",
+										tmdbId: 27_163,
+									},
+									{
+										name: "Bad Photo",
+										photo: "javascript:alert(1)",
+										tmdbId: -1,
+									},
+								],
+								directors: [{ name: "Gianluigi Calderone", tmdbId: 592_210 }],
+							},
+						},
+					},
+				],
+			]),
+		).getMeta("movie", "tt0071154");
+
+		expect(result?.meta.cast).toEqual(["Ornella Muti", "Bad Photo"]);
+		expect(result?.meta.director).toEqual(["Gianluigi Calderone"]);
+		expect(result?.meta.app_extras?.cast).toEqual([
+			{
+				name: "Ornella Muti",
+				character: "Eugenia Rutelli",
+				photo: "https://image.tmdb.org/t/p/w276_and_h350_face/muti.jpg",
+				tmdbId: 27_163,
+			},
+			{
+				name: "Bad Photo",
+				character: null,
+				photo: null,
+				tmdbId: null,
+			},
+		]);
+	});
+
 	it("normalizes episodes: name→title, number→episode, imdbRating→rating", async () => {
 		const result = await client(
 			[installed()],
