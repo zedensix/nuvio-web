@@ -72,10 +72,10 @@ export function backendPolicy(db: Database): BackendPolicy {
 	const publishableKey = setting(db, DEFAULT_KEY_KEY) ?? "";
 	const rawCustomAllowed = setting(db, CUSTOM_ALLOWED_KEY);
 	const envCustomAllowed = process.env.NUVIO_ALLOW_CUSTOM_BACKENDS;
-	const customAllowed =
-		rawCustomAllowed !== null
-			? rawCustomAllowed === "1"
-			: envCustomAllowed === "true" || envCustomAllowed === "1";
+	let customAllowed = envCustomAllowed === "true" || envCustomAllowed === "1";
+	if (rawCustomAllowed !== null) {
+		customAllowed = rawCustomAllowed === "1";
+	}
 	return {
 		customAllowed,
 		defaultBackend:
