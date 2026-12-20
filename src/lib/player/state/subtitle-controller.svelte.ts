@@ -61,6 +61,9 @@ export function createSubtitleController(deps: {
 		nudgeSubtitleOffset: selection.nudgeSubtitleOffset,
 		cycleCaption: shortcuts.cycleCaption,
 		trySelectPreferred: shortcuts.trySelectPreferred,
-		reset: shortcuts.reset,
+		reset() {
+			shortcuts.reset();
+			selection.resetOffset();
+		},
 	};
 }
