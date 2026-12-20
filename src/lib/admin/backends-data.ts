@@ -70,8 +70,14 @@ export function backendPolicy(db: Database): BackendPolicy {
 	// Re-checked on the way out too: a hand-edited row must not reach a header.
 	const url = parseBackendUrl(setting(db, DEFAULT_URL_KEY) ?? "");
 	const publishableKey = setting(db, DEFAULT_KEY_KEY) ?? "";
+	const rawCustomAllowed = setting(db, CUSTOM_ALLOWED_KEY);
+	const envCustomAllowed = process.env.NUVIO_ALLOW_CUSTOM_BACKENDS;
+	const customAllowed =
+		rawCustomAllowed !== null
+			? rawCustomAllowed === "1"
+			: envCustomAllowed === "true" || envCustomAllowed === "1";
 	return {
-		customAllowed: setting(db, CUSTOM_ALLOWED_KEY) === "1",
+		customAllowed,
 		defaultBackend:
 			url && isPublishableKey(publishableKey)
 				? { url, publishableKey, trusted: true }
